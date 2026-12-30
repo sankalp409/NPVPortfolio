@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Copy, ExternalLink, MapPin, Search, SlidersHorizontal } from 'lucide-react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useForm } from '@formspree/react'
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, ExternalLink, MapPin, Search } from 'lucide-react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ProjectCard } from './components/ProjectCard'
 import { ProjectVisual } from './components/ProjectVisual'
@@ -56,8 +57,6 @@ function ContactCallout() {
 }
 
 export function HomePage() {
-  const featured = projects.filter((project) => project.featured).slice(0, 4)
-  const recentUpdates = sortUpdatesNewestFirst(updates).slice(0, 3)
   return (
     <>
       <PageMeta title="Engineering Portfolio" description="Narayan Prasad — Electronics and embedded systems engineering portfolio. Explore hardware, firmware, IoT, and research projects." />
@@ -66,7 +65,7 @@ export function HomePage() {
           <div className="hero-copy">
             <div className="eyebrow hero-label"><span className="live-dot" /> ELECTRONICS ENGINEERING / EMBEDDED SYSTEMS / IoT</div>
             <h1>NARAYAN<br /><span>PRASAD</span></h1>
-            <p className="hero-statement">I build systems where<br /><em>hardware meets software.</em></p>
+            <p className="hero-statement">I build systems where<br /><span>hardware meets software.</span></p>
             <p className="hero-description">{profile.introduction}</p>
             <div className="hero-actions">
               <Link to="/projects" className="button button-primary">Explore projects <ArrowUpRight size={16} /></Link>
@@ -111,54 +110,300 @@ export function HomePage() {
           <span>2024—2028</span>
         </div>
       </section>
-      <div className="ticker" aria-label="Engineering disciplines">
-        <div className="ticker-track">{Array.from({ length: 2 }).map((_, copy) => <span className="ticker-group" key={copy}>{['EMBEDDED SYSTEMS', 'PCB DESIGN', 'FIRMWARE', 'IoT', 'VLSI', 'ELECTRONICS', 'PROTOTYPING', 'RESEARCH'].map((item) => <span key={item}>{item}<b>✳</b></span>)}</span>)}</div>
-      </div>
-      <section className="section section-paper">
+      <section className="section section-paper section-interests">
         <div className="section-inner">
-          <div className="section-intro-row">
-            <SectionHeading index="01" eyebrow="SELECTED WORK" title={<>Hardware.<br /><em>With a point of view.</em></>} />
-            <p className="section-aside">A selection of connected devices, circuit explorations, and engineering research. Every case study is grounded in the documented project scope.</p>
-          </div>
-          <div className="project-grid featured-grid">{featured.map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}</div>
-          <div className="section-end-link"><Link className="text-link" to="/projects">Explore all {projects.length} projects <ArrowUpRight size={16} /></Link></div>
-        </div>
-      </section>
-      <section className="section section-ink updates-preview">
-        <div className="section-inner">
-          <div className="section-intro-row">
-            <SectionHeading index="02" eyebrow="FIELD JOURNAL" title={<>Latest<br /><em>updates.</em></>} inverse />
-            <div className="section-aside inverse-aside"><p>Notes from projects, experiments, research, and learning—published as they happen, never padded with filler.</p><Link className="text-link text-link-light" to="/updates">Go to Latest Updates <ArrowUpRight size={15} /></Link></div>
-          </div>
-          <UpdateList items={recentUpdates} />
+          <SectionHeading index="01" eyebrow="TECHNICAL INTERESTS" title={<>Areas of EXPLORATION</>} />
+          <div className="interest-heading-divider" aria-hidden="true" />
+          <div className="interest-grid">{interests.map((interest, index) => (
+            <Link
+              className="interest-block interest-card-link"
+              key={interest.title}
+              to={`/projects?interest=${encodeURIComponent(interest.title)}#project-results`}
+              aria-label={`View ${interest.title} projects`}
+            >
+              <div className={`interest-visual${interest.title === 'Embedded/IoT' ? ' interest-visual-iot' : interest.title === 'Audio' ? ' interest-visual-audio-card' : interest.title === 'Miscellaneous' ? ' interest-visual-case' : ''}`}>
+                {interest.title === 'Audio' ? (
+                  <>
+                    <span className="interest-vinyl-audio-shine" aria-hidden="true" />
+                    <div className="interest-vinyl interest-vinyl-audio" aria-hidden="true">
+                      <svg className="interest-vinyl-audio-label" viewBox="0 0 260 260">
+                        <defs><path id="audio-vinyl-arc" d="M 64 94.4 A 75 75 0 0 1 196 94.4" /></defs>
+                        <text><textPath href="#audio-vinyl-arc" startOffset="50%" textAnchor="middle">AUDIO</textPath></text>
+                      </svg>
+                    </div>
+                  </>
+                ) : interest.title === 'Embedded/IoT' ? (
+                  <div className="iot-board" aria-hidden="true">
+                    <svg className="iot-circuit-art" viewBox="0 0 300 300">
+                      <g className="iot-traces">
+                        <path d="M86 62V34H72V0" /><path d="M108 62V18H106V0" />
+                        <path d="M130 62V0" /><path className="iot-trace-accent" d="M152 62V28H160V0" />
+                        <path d="M176 62V18H190V0" /><path className="iot-trace-accent" d="M208 62V42H220V0" />
+                        <path d="M86 238V266H72V300" /><path d="M108 238V282H106V300" />
+                        <path d="M130 238V300" /><path className="iot-trace-accent" d="M152 238V272H160V300" />
+                        <path d="M176 238V282H190V300" /><path className="iot-trace-accent" d="M208 238V258H220V300" />
+                        <path d="M62 88H32V70H0" /><path d="M62 112H18V110H0" />
+                        <path className="iot-trace-accent" d="M62 136H0" /><path d="M62 160H28V170H0" />
+                        <path d="M62 184H40V205H0" /><path className="iot-trace-accent" d="M62 212H22V230H0" />
+                        <path d="M238 88H268V70H300" /><path d="M238 112H282V110H300" />
+                        <path className="iot-trace-accent" d="M238 136H300" /><path d="M238 160H272V170H300" />
+                        <path d="M238 184H260V205H300" /><path className="iot-trace-accent" d="M238 212H278V230H300" />
+                      </g>
+                      <g className="iot-chip-pins">
+                        <rect x="76" y="53" width="6" height="10" /><rect x="92" y="53" width="6" height="10" />
+                        <rect x="108" y="53" width="6" height="10" /><rect x="124" y="53" width="6" height="10" />
+                        <rect x="140" y="53" width="6" height="10" /><rect x="156" y="53" width="6" height="10" />
+                        <rect x="172" y="53" width="6" height="10" /><rect x="188" y="53" width="6" height="10" />
+                        <rect x="204" y="53" width="6" height="10" /><rect x="220" y="53" width="6" height="10" />
+                        <rect x="76" y="237" width="6" height="10" /><rect x="92" y="237" width="6" height="10" />
+                        <rect x="108" y="237" width="6" height="10" /><rect x="124" y="237" width="6" height="10" />
+                        <rect x="140" y="237" width="6" height="10" /><rect x="156" y="237" width="6" height="10" />
+                        <rect x="172" y="237" width="6" height="10" /><rect x="188" y="237" width="6" height="10" />
+                        <rect x="204" y="237" width="6" height="10" /><rect x="220" y="237" width="6" height="10" />
+                        <rect x="53" y="76" width="10" height="6" /><rect x="53" y="92" width="10" height="6" />
+                        <rect x="53" y="108" width="10" height="6" /><rect x="53" y="124" width="10" height="6" />
+                        <rect x="53" y="140" width="10" height="6" /><rect x="53" y="156" width="10" height="6" />
+                        <rect x="53" y="172" width="10" height="6" /><rect x="53" y="188" width="10" height="6" />
+                        <rect x="53" y="204" width="10" height="6" /><rect x="53" y="220" width="10" height="6" />
+                        <rect x="237" y="76" width="10" height="6" /><rect x="237" y="92" width="10" height="6" />
+                        <rect x="237" y="108" width="10" height="6" /><rect x="237" y="124" width="10" height="6" />
+                        <rect x="237" y="140" width="10" height="6" /><rect x="237" y="156" width="10" height="6" />
+                        <rect x="237" y="172" width="10" height="6" /><rect x="237" y="188" width="10" height="6" />
+                        <rect x="237" y="204" width="10" height="6" /><rect x="237" y="220" width="10" height="6" />
+                      </g>
+                      <g className="iot-components">
+                        <circle cx="31" cy="42" r="4" /><circle cx="268" cy="43" r="4" />
+                        <circle cx="37" cy="260" r="3" /><circle cx="263" cy="259" r="3" />
+                        <rect x="14" y="146" width="12" height="7" /><rect x="274" y="145" width="12" height="7" />
+                        <rect x="143" y="13" width="14" height="7" /><rect x="143" y="280" width="14" height="7" />
+                      </g>
+                      <g className="iot-current">
+                        <path d="M86 62V34H72V0" /><path d="M130 62V0" />
+                        <path d="M176 62V18H190V0" /><path d="M208 62V42H220V0" />
+                        <path d="M86 238V266H72V300" /><path d="M130 238V300" />
+                        <path d="M176 238V282H190V300" /><path d="M208 238V258H220V300" />
+                        <path d="M62 88H32V70H0" /><path d="M62 136H0" />
+                        <path d="M62 184H40V205H0" /><path d="M62 212H22V230H0" />
+                        <path d="M238 88H268V70H300" /><path d="M238 136H300" />
+                        <path d="M238 184H260V205H300" /><path d="M238 212H278V230H300" />
+                      </g>
+                    </svg>
+                    <div className="iot-chip">
+                      <div className="iot-chip-face">
+                        <span>Embedded</span>
+                        <strong>&amp; IOT</strong>
+                      </div>
+                      <i />
+                    </div>
+                  </div>
+                ) : interest.title === 'Miscellaneous' ? (
+                  <div className="misc-case" aria-hidden="true">
+                    <svg className="misc-case-art misc-case-closed" viewBox="0 0 368 368">
+                      <defs>
+                        <linearGradient id="case-background" x1="0" y1="0" x2="1" y2="1">
+                          <stop stopColor="#111b2b" />
+                          <stop offset="1" stopColor="#080f1c" />
+                        </linearGradient>
+                        <linearGradient id="case-shell" x1="0" y1="0" x2="1" y2="1">
+                          <stop stopColor="#91a9ad" />
+                          <stop offset=".48" stopColor="#526d77" />
+                          <stop offset="1" stopColor="#344c58" />
+                        </linearGradient>
+                        <linearGradient id="case-panel" x1="0" y1="0" x2="0" y2="1">
+                          <stop stopColor="#829da1" />
+                          <stop offset="1" stopColor="#637d85" />
+                        </linearGradient>
+                        <linearGradient id="case-hardware" x1="0" y1="0" x2="0" y2="1">
+                          <stop stopColor="#a5b9b9" />
+                          <stop offset=".5" stopColor="#607b83" />
+                          <stop offset="1" stopColor="#394f5a" />
+                        </linearGradient>
+                        <filter id="case-shadow" x="-.1" y="-.1" width="1.2" height="1.3">
+                          <feGaussianBlur in="SourceAlpha" stdDeviation="7" />
+                          <feOffset dy="7" />
+                          <feComponentTransfer><feFuncA type="linear" slope=".45" /></feComponentTransfer>
+                          <feMerge><feMergeNode /><feMergeNode in="SourceGraphic" /></feMerge>
+                        </filter>
+                      </defs>
+                      <rect width="368" height="368" fill="url(#case-background)" />
+                      <g transform="scale(.666667 1)">
+                      <path d="M72 33H480Q504 33 504 57V309Q504 334 480 334H72Q47 334 47 309V58Q47 33 72 33Z" fill="url(#case-shell)" stroke="#b3c5c6" strokeWidth="3" filter="url(#case-shadow)" />
+                      <path d="M70 43H482Q493 43 493 55V311Q493 324 480 324H72Q58 324 58 311V56Q58 43 70 43Z" fill="#435e68" stroke="#263c47" strokeWidth="4" />
+                      <path d="M75 51H477V316H75Q67 316 67 307V60Q67 51 75 51Z" fill="url(#case-panel)" stroke="#a3b8b8" strokeWidth="2" />
+                      <path d="M78 56H474V160H78Z" fill="#799399" />
+                      <path d="M78 208H474V311H78Z" fill="#6c858c" />
+                      <path d="M78 160H474V208H78Z" fill="#415b65" stroke="#263e49" strokeWidth="3" />
+                      <path d="M78 164H474M78 204H474" stroke="#a9babb" strokeWidth="1.5" opacity=".8" />
+                      <path d="M67 93L88 113V244L67 264M485 93L464 113V244L485 264" fill="#607b83" stroke="#2d4550" strokeWidth="3" />
+                      <path d="M74 59H478M74 308H478" stroke="#c0ceca" strokeWidth="1" opacity=".56" />
+                      <text x="276" y="184" dominantBaseline="middle" textLength="300" lengthAdjust="spacingAndGlyphs" fill="#f3f1e8" fontFamily="Arial, sans-serif" fontSize="30" fontWeight="700" letterSpacing="1.2" textAnchor="middle">MISCELLANEOUS</text>
+                      <g fill="url(#case-hardware)" stroke="#293f4a" strokeWidth="3">
+                        <path d="M108 35L119 22H177L187 35V58L174 69H120L108 58Z" />
+                        <path d="M367 35L377 22H435L446 35V58L434 69H380L367 58Z" />
+                        <path d="M108 308H187V332L176 345H120L108 333Z" />
+                        <path d="M367 308H446V333L434 345H378L367 332Z" />
+                      </g>
+                      <g fill="none" stroke="#263c47" strokeWidth="3">
+                        <path d="M122 24V52H173V24M122 41H173M381 24V52H432V24M381 41H432" />
+                        <path d="M115 315H180V333M374 315H439V333" />
+                      </g>
+                      <g fill="#b9c9c4" opacity=".78">
+                        <circle cx="72" cy="72" r="3" /><circle cx="480" cy="72" r="3" />
+                        <circle cx="72" cy="296" r="3" /><circle cx="480" cy="296" r="3" />
+                      </g>
+                      </g>
+                    </svg>
+                    <svg className="misc-case-open" viewBox="0 0 368 368">
+                      <defs>
+                        <linearGradient id="open-case-shell" x1="0" y1="0" x2="1" y2="1">
+                          <stop stopColor="#829da2" />
+                          <stop offset=".52" stopColor="#465f69" />
+                          <stop offset="1" stopColor="#263c48" />
+                        </linearGradient>
+                        <linearGradient id="open-case-lid" x1="0" y1="0" x2="0" y2="1">
+                          <stop stopColor="#769198" />
+                          <stop offset="1" stopColor="#465f6c" />
+                        </linearGradient>
+                        <pattern id="open-case-holes" width="7" height="7" patternUnits="userSpaceOnUse">
+                          <circle cx="2" cy="2" r="1.15" fill="#58646a" />
+                        </pattern>
+                      </defs>
+                      <rect width="368" height="368" fill="#0d1725" />
+                      <g className="misc-case-open-body">
+                        <path d="M59 91H310Q330 91 330 112V330Q330 351 309 351H59Q39 351 39 330V112Q39 91 59 91Z" fill="url(#open-case-shell)" stroke="#a9bec0" strokeWidth="3" />
+                        <rect x="47" y="99" width="275" height="244" rx="10" fill="#263d49" stroke="#1b2b37" strokeWidth="4" />
+                        <rect x="53" y="105" width="263" height="232" rx="6" fill="#536d77" stroke="#829ba0" strokeWidth="1.5" />
+                        <g fill="#3c545f" stroke="#202f3b" strokeWidth="2">
+                          <rect x="56" y="108" width="139" height="143" rx="3" />
+                          <rect x="201" y="108" width="111" height="51" rx="3" />
+                          <rect x="201" y="164" width="55" height="50" rx="3" />
+                          <rect x="260" y="164" width="52" height="50" rx="3" />
+                          <rect x="201" y="219" width="55" height="29" rx="3" />
+                          <rect x="260" y="219" width="52" height="29" rx="3" />
+                          <rect x="56" y="258" width="139" height="73" rx="3" />
+                          <rect x="201" y="258" width="111" height="73" rx="3" />
+                        </g>
+                        <g className="misc-case-open-items">
+                          <g>
+                            <rect x="73" y="228" width="64" height="13" rx="2" fill="#8ca4a7" stroke="#243842" strokeWidth="2" />
+                            <path d="M106 229V210L88 177L121 148L146 160L157 191" fill="none" stroke="#20323e" strokeWidth="15" strokeLinejoin="round" />
+                            <path d="M106 229V210L88 177L121 148L146 160L157 191" fill="none" stroke="#a9b9b8" strokeWidth="8" strokeLinejoin="round" />
+                            <g fill="#67818a" stroke="#243842" strokeWidth="3">
+                              <circle cx="106" cy="210" r="13" /><circle cx="88" cy="177" r="10" />
+                              <circle cx="121" cy="148" r="10" /><circle cx="146" cy="160" r="9" />
+                              <circle cx="157" cy="191" r="10" />
+                            </g>
+                            <g fill="#b4c3bf" stroke="#2b414c" strokeWidth="2">
+                              <circle cx="106" cy="210" r="5" /><circle cx="88" cy="177" r="4" />
+                              <circle cx="121" cy="148" r="4" /><circle cx="146" cy="160" r="4" />
+                              <path d="M157 191L169 198L177 191M157 191L164 207L176 212" fill="none" strokeWidth="4" strokeLinecap="round" />
+                            </g>
+                          </g>
+                          <g fill="none" stroke="#bdc9c4" strokeWidth="3" strokeLinecap="round">
+                            <path d="M213 121L240 119L260 123L287 117L302 119" />
+                            <path d="M213 137L239 139L261 133L287 139L302 136" />
+                            <path d="M218 128L278 128" stroke="#617c85" strokeWidth="5" />
+                            <path d="M271 180L294 171M272 183L297 193" stroke="#a9b9b8" strokeWidth="3" />
+                            <path d="M278 174L294 194" stroke="#d0a477" strokeWidth="4" />
+                          </g>
+                          <g stroke="#293b45" strokeWidth="1.5">
+                            <g transform="rotate(-18 222 181)">
+                              <path d="M208 181H238" stroke="#d6b17c" strokeWidth="2" />
+                              <rect x="215" y="177" width="15" height="8" rx="3" fill="#d48648" />
+                            </g>
+                            <g transform="rotate(22 231 198)">
+                              <path d="M214 198H247" stroke="#d6b17c" strokeWidth="2" />
+                              <rect x="223" y="194" width="15" height="8" rx="3" fill="#d48648" />
+                            </g>
+                            <g transform="rotate(-34 219 205)">
+                              <path d="M207 205H232" stroke="#d6b17c" strokeWidth="2" />
+                              <rect x="212" y="201" width="13" height="8" rx="3" fill="#d48648" />
+                            </g>
+                          </g>
+                          <g fill="#8da5a8" stroke="#203540" strokeWidth="2">
+                            <rect x="269" y="224" width="15" height="12" rx="2" />
+                            <rect x="288" y="223" width="17" height="15" rx="2" />
+                            <circle cx="212" cy="233" r="7" /><circle cx="231" cy="233" r="7" />
+                            <rect x="210" y="267" width="94" height="57" rx="3" fill="#246174" />
+                          </g>
+                          <g fill="#c6c1a8" stroke="#34434a" strokeWidth="1">
+                            <rect x="61" y="264" width="129" height="61" rx="2" />
+                            <rect x="67" y="270" width="117" height="10" fill="url(#open-case-holes)" />
+                            <rect x="67" y="306" width="117" height="12" fill="url(#open-case-holes)" />
+                            <rect x="99" y="286" width="38" height="15" rx="2" fill="#1e2d38" />
+                          </g>
+                          <g fill="none" strokeLinecap="round">
+                            <path d="M67 284H181M67 303H181" stroke="#b76046" strokeWidth="2" />
+                            <path d="M74 290H112M141 290H179" stroke="#3b7c8a" strokeWidth="2" />
+                            <path d="M73 321H178" stroke="#c26f4c" strokeWidth="2" />
+                          </g>
+                          <g fill="#d2a16a" stroke="#4b4140" strokeWidth="1">
+                            <rect x="76" y="287" width="4" height="11" rx="2" />
+                            <rect x="86" y="294" width="4" height="12" rx="2" />
+                            <rect x="150" y="282" width="4" height="13" rx="2" />
+                            <circle cx="168" cy="296" r="6" fill="#497c88" />
+                          </g>
+                          <g fill="#183341" stroke="#9baead" strokeWidth="1">
+                            <rect x="239" y="273" width="28" height="20" rx="2" />
+                            <rect x="274" y="273" width="20" height="10" rx="1" />
+                            <rect x="218" y="301" width="34" height="8" rx="2" />
+                            <rect x="259" y="299" width="42" height="8" rx="2" />
+                            <circle cx="221" cy="318" r="4" fill="#cfaa7b" />
+                            <circle cx="233" cy="318" r="4" fill="#cfaa7b" />
+                          </g>
+                          <g fill="none" stroke="#d3ab79" strokeWidth="2">
+                            <path d="M208 265V259M218 265V259M228 265V259M238 265V259M248 265V259M258 265V259M268 265V259M278 265V259M288 265V259M298 265V259" />
+                          </g>
+                        </g>
+                        <g fill="none" stroke="#9db3b5" strokeWidth="3">
+                          <path d="M77 91V98M290 91V98" />
+                          <path d="M120 351V357H148M228 351V357H256" />
+                        </g>
+                      </g>
+                      <g className="misc-case-open-lid">
+                        <path d="M22 14H346L367 48L349 91H19L1 48Z" fill="url(#open-case-lid)" stroke="#a9bec0" strokeWidth="3" />
+                        <path d="M31 24H337L351 48L337 80H31L17 48Z" fill="#293f4b" stroke="#1b2c38" strokeWidth="3" />
+                        <path d="M37 29H331L342 48L331 73H37L26 48Z" fill="#334b57" stroke="#758f96" strokeWidth="1.5" />
+                        <path d="M25 19H343M20 84H348" stroke="#bdcaca" strokeWidth="1.5" opacity=".7" />
+                        <g fill="url(#open-case-shell)" stroke="#263b46" strokeWidth="2">
+                          <rect x="67" y="8" width="35" height="18" rx="3" />
+                          <rect x="266" y="8" width="35" height="18" rx="3" />
+                        </g>
+                      </g>
+                    </svg>
+                  </div>
+                ) : (
+                  <>
+                    <div className="interest-square">
+                      <span className="interest-number">0{index + 1} / DOMAIN</span>
+                      <h3>{interest.title}</h3>
+                    </div>
+                  </>
+                )}
+              </div>
+              <div className="interest-content">
+                <p>{interest.description}</p>
+                <div className="tag-row">{interest.topics.map((topic) => <span className="tag" key={topic}>{topic}</span>)}</div>
+                <span className="text-link">Explore work <ArrowUpRight size={14} /></span>
+              </div>
+            </Link>
+          ))}</div>
         </div>
       </section>
       <section className="section section-paper">
         <div className="section-inner about-intro">
           <div className="about-stamp">ABOUT<br />NARAYAN<br /><span>ECE / 2024—28</span></div>
           <div className="about-intro-copy">
-            <div className="section-index">03 — A WAY OF WORKING</div>
+            <div className="section-index">02 — ABOUT</div>
             <h2>Curiosity turns<br />into <em>circuits.</em></h2>
             <p>{profile.about}</p>
             <Link className="text-link" to="/about">More about me <ArrowUpRight size={15} /></Link>
           </div>
         </div>
       </section>
-      <section className="section section-paper section-interests">
-        <div className="section-inner">
-          <SectionHeading index="04" eyebrow="TECHNICAL INTERESTS" title={<>Three connected<br /><em>lines of inquiry.</em></>} />
-          <div className="interest-grid">{interests.map((interest, index) => (
-            <article className="interest-block" key={interest.title}>
-              <span className="interest-number">0{index + 1} / DOMAIN</span><h3>{interest.title}</h3><p>{interest.description}</p>
-              <div className="tag-row">{interest.topics.map((topic) => <span className="tag" key={topic}>{topic}</span>)}</div>
-              <Link to={`/projects?interest=${encodeURIComponent(interest.title)}`} className="text-link">Explore work <ArrowUpRight size={14} /></Link>
-            </article>
-          ))}</div>
-        </div>
-      </section>
       <section className="section section-ink achievements-section">
         <div className="section-inner">
-          <div className="section-intro-row"><SectionHeading index="05" eyebrow="MILESTONES" title={<>Built, tested,<br /><em>recognized.</em></>} inverse /><p className="section-aside inverse-aside">A record of competition results, selections, and technical work—without invented certificates or prize details.</p></div>
+          <div className="section-intro-row"><SectionHeading index="03" eyebrow="MILESTONES" title={<>Built, tested,<br /><em>recognized.</em></>} inverse /><p className="section-aside inverse-aside">A record of competition results, selections, and technical work—without invented certificates or prize details.</p></div>
           <AchievementList />
           <div className="section-end-link"><Link to="/about" className="text-link text-link-light">More about my background <ArrowUpRight size={15} /></Link></div>
         </div>
@@ -183,16 +428,13 @@ export function ProjectArchivePage() {
   const [searchParams, setSearchParams] = useSearchParams()
   const [query, setQuery] = useState('')
   const [layout, setLayout] = useState<'grid' | 'list'>('grid')
-  const projectCategories = ['All', ...Array.from(new Set(projects.flatMap((project) => project.category.split('/').map((item) => item.trim()))))]
   const interestCategories = ['All', ...Array.from(new Set(projects.map((project) => project.interestCategory)))]
-  const requestedCategory = searchParams.get('category')
   const requestedInterest = searchParams.get('interest')
-  const category = requestedCategory && projectCategories.includes(requestedCategory) ? requestedCategory : 'All'
   const interest = requestedInterest && interestCategories.includes(requestedInterest) ? requestedInterest : 'All'
-  const setFilter = (key: 'category' | 'interest', value: string) => {
+  const setInterestFilter = (value: string) => {
     const next = new URLSearchParams(searchParams)
-    if (value === 'All') next.delete(key)
-    else next.set(key, value)
+    if (value === 'All') next.delete('interest')
+    else next.set('interest', value)
     setSearchParams(next)
   }
   const clearFilters = () => {
@@ -200,11 +442,10 @@ export function ProjectArchivePage() {
     setSearchParams(new URLSearchParams())
   }
   const filtered = projects.filter((project) => {
-    const matchesCategory = category === 'All' || project.category.split('/').some((item) => item.trim() === category)
     const matchesInterest = interest === 'All' || project.interestCategory === interest
     const needle = query.trim().toLowerCase()
     const matchesSearch = !needle || [project.title, project.category, project.shortDescription, ...project.technologies].join(' ').toLowerCase().includes(needle)
-    return matchesCategory && matchesInterest && matchesSearch
+    return matchesInterest && matchesSearch
   })
   return (
     <>
@@ -214,14 +455,13 @@ export function ProjectArchivePage() {
       </section>
       <section className="archive-section">
         <div className="archive-toolbar">
-          <div className="filter-stack"><span className="filter-label"><SlidersHorizontal size={13} /> FILTER BY PROJECT CATEGORY</span><div className="filter-chips" role="group" aria-label="Filter by project category">{projectCategories.map((item) => <button key={item} type="button" aria-pressed={category === item} className={`filter-chip${category === item ? ' selected' : ''}`} onClick={() => setFilter('category', item)}>{item}</button>)}</div></div>
-          <div className="filter-stack"><span className="filter-label">FILTER BY TECHNICAL INTEREST</span><div className="filter-chips" role="group" aria-label="Filter by technical interest">{interestCategories.map((item) => <button key={item} type="button" aria-pressed={interest === item} className={`filter-chip${interest === item ? ' selected' : ''}`} onClick={() => setFilter('interest', item)}>{item}</button>)}</div></div>
+          <div className="filter-stack"><span className="filter-label">FILTER BY TECHNICAL INTEREST</span><div className="filter-chips" role="group" aria-label="Filter by technical interest">{interestCategories.map((item) => <button key={item} type="button" aria-pressed={interest === item} className={`filter-chip${interest === item ? ' selected' : ''}`} onClick={() => setInterestFilter(item)}>{item}</button>)}</div></div>
           <label className="search-field"><Search size={16} /><span className="sr-only">Search projects by title or technology</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search title or technology" /></label>
           <div className="view-switch" aria-label="Project layout">
             <button type="button" aria-pressed={layout === 'grid'} onClick={() => setLayout('grid')}>GRID</button><button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>LIST</button>
           </div>
         </div>
-        <div className="archive-count"><span>SHOWING {String(filtered.length).padStart(2, '0')} / {String(projects.length).padStart(2, '0')} PROJECTS</span><span>RESULTS UPDATE WITH YOUR FILTERS</span></div>
+        <div className="archive-count" id="project-results"><span>SHOWING {String(filtered.length).padStart(2, '0')} / {String(projects.length).padStart(2, '0')} PROJECTS</span><span>RESULTS UPDATE WITH YOUR FILTERS</span></div>
         {filtered.length ? <div className={`project-grid archive-grid ${layout === 'list' ? 'list-layout' : ''}`}>{filtered.map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}</div> : <div className="no-results"><span>NO MATCHING PROJECTS</span><p>Try a different title, technology, category, or interest.</p><button className="text-link" onClick={clearFilters}>Clear filters <ArrowRight size={14} /></button></div>}
       </section>
       <ContactCallout />
@@ -326,7 +566,19 @@ export function AboutPage() {
 
 export function ContactPage() {
   const [copyStatus, setCopyStatus] = useState('')
+  const [formState, handleSubmit] = useForm('xdezjoky')
+  const submissionInProgress = useRef(false)
   const email = profile.contact.email
+  const submitContactForm = (event: FormEvent<HTMLFormElement>) => {
+    if (submissionInProgress.current || formState.submitting) {
+      event.preventDefault()
+      return
+    }
+    submissionInProgress.current = true
+    void handleSubmit(event).finally(() => {
+      submissionInProgress.current = false
+    })
+  }
   const copyEmail = async () => {
     if (!email) return
     try {
@@ -339,8 +591,8 @@ export function ContactPage() {
   }
   return (
     <>
-      <PageMeta title="Contact" description="Contact Narayan Prasad about engineering projects, research, and collaboration." />
-      <section className="page-hero page-hero-ink contact-hero"><div className="page-hero-inner"><div className="eyebrow">CONTACT / OPEN CHANNEL</div><h1>Let’s make<br /><em>something work.</em></h1><p>For engineering, project, or research conversations, reach out by email or find me on LinkedIn and GitHub.</p><div className="page-hero-meta"><span>GREATER NOIDA, INDIA</span><span>NO FORM / DIRECT CONTACT ONLY</span></div></div></section>
+      <PageMeta title="Contact" description="Contact Narayan Prasad about engineering projects, research, meetups, and collaboration." />
+      <section className="page-hero page-hero-ink contact-hero"><div className="page-hero-inner"><div className="eyebrow">CONTACT / OPEN CHANNEL</div><h1>Let’s make<br /><em>something work.</em></h1><p>Use the message form below, email me, or find me on LinkedIn and GitHub.</p><div className="page-hero-meta"><span>GREATER NOIDA, INDIA</span><span>FORM / EMAIL / SOCIALS</span></div></div></section>
       <section className="contact-body">
         <div className="contact-main"><span className="eyebrow">01 / SAY HELLO</span><h2>Good work starts<br />with a <em>conversation.</em></h2><p className="contact-copy">I’m interested in thoughtful conversations about embedded systems, electronics, research, and practical engineering projects.</p>
           <div className="contact-options">
@@ -350,7 +602,45 @@ export function ContactPage() {
             <div className="contact-option"><span>RESUME</span><ResumeControl compact /></div>
           </div><p aria-live="polite" className="copy-status">{copyStatus}</p>
         </div>
-        <aside className="contact-aside"><div className="contact-seal">NP<span>ECE / 01</span></div><span className="eyebrow">LOCATION / INDIA</span><p><MapPin size={14} /> {profile.location}</p><div className="contact-rule" /><span className="eyebrow">CURRENT STUDIES</span><p>{profile.education.degree}<br />{profile.education.specialization}</p></aside>
+        <form className="contact-form" onSubmit={submitContactForm} aria-busy={formState.submitting}>
+          <div className="contact-form-heading">
+            <span className="eyebrow">02 / SEND A MESSAGE</span>
+            <p>Use the form to start a conversation about meeting or working together.</p>
+            {formState.errors && <p role="alert">We couldn’t send your message. Please check the form and try again.</p>}
+          </div>
+          <label className="contact-field">
+            <span>Name</span>
+            <input name="name" type="text" autoComplete="name" required />
+          </label>
+          <label className="contact-field">
+            <span>Email</span>
+            <input
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              onInvalid={(event) => event.currentTarget.setCustomValidity('Enter valid email')}
+              onChange={(event) => {
+                const input = event.currentTarget
+                input.setCustomValidity(input.validity.typeMismatch || input.validity.valueMissing ? 'Enter valid email' : '')
+              }}
+            />
+          </label>
+          <label className="contact-field">
+            <span>Subject</span>
+            <input name="subject" type="text" placeholder="What would you like to meet about?" required />
+          </label>
+          <label className="contact-field">
+            <span>Message</span>
+            <textarea name="message" rows={5} required />
+          </label>
+          <div className="contact-form-submit-row">
+            <button type="submit" className="button button-primary" disabled={formState.submitting}>
+              {formState.submitting ? 'Sending...' : 'Send message'} <ArrowUpRight size={16} />
+            </button>
+            {formState.succeeded && <span className="contact-form-success" role="status"><Check size={16} aria-hidden="true" /> Successfully sent</span>}
+          </div>
+        </form>
       </section>
     </>
   )

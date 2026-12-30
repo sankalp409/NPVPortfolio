@@ -21,6 +21,6 @@ export const profile = {
     email: 'narayanprasad032@gmail.com',
     linkedin: 'https://www.linkedin.com/in/narayan-prasad-vishwakarma/',
     github: 'https://github.com/NP-Vishwakarma',
-    resumePath: '/resume.pdf',
+    resumePath: `${import.meta.env.BASE_URL}resume.pdf`,
   },
 }
