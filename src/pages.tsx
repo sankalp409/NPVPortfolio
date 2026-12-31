@@ -450,8 +450,8 @@ export function ProjectArchivePage() {
   return (
     <>
       <PageMeta title="Projects" description="Browse Narayan Prasad's electronics, embedded systems, IoT, robotics, and research projects." />
-      <section className="page-hero page-hero-paper">
-        <div className="page-hero-inner"><div className="eyebrow">PROJECT ARCHIVE / {String(projects.length).padStart(2, '0')} CASE FILES</div><h1>Work in<br /><em>progress.</em></h1><p>Hardware, firmware, and research projects—from an idea on paper to a working system. Scope and results are presented as documented.</p>        <div className="page-hero-meta"><span>01 — {String(projects.length).padStart(2, '0')} / PROJECTS</span><span>ENGINEERING / INDEX</span></div></div>
+      <section className="page-hero page-hero-paper projects-archive-hero">
+        <div className="page-hero-inner"><div className="eyebrow">PROJECT ARCHIVE / {String(projects.length).padStart(2, '0')} CASE FILES</div><h1>Work in progress.</h1><p>Hardware, firmware, and research projects—from an idea on paper to a working system. Scope and results are presented as documented.</p>        <div className="page-hero-meta"><span>01 — {String(projects.length).padStart(2, '0')} / PROJECTS</span><span>ENGINEERING / INDEX</span></div></div>
       </section>
       <section className="archive-section">
         <div className="archive-toolbar">
@@ -474,11 +474,16 @@ function ProjectSection({ title, children }: { title: string; children: ReactNod
 }
 
 function renderCaseStudyText(text: string) {
-  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => (
-    part.startsWith('**') && part.endsWith('**')
-      ? <strong key={index}>{part.slice(2, -2)}</strong>
-      : part
-  ))
+  const hasBulletPrefix = text.startsWith('• ')
+  const content = hasBulletPrefix ? text.slice(2) : text
+  return [
+    ...(hasBulletPrefix ? [<span className="case-inline-bullet" key="bullet">•</span>, ' '] : []),
+    ...content.split(/(\*\*[^*]+\*\*)/g).map((part, index) => (
+      part.startsWith('**') && part.endsWith('**')
+        ? <strong key={`part-${index}`}>{part.slice(2, -2)}</strong>
+        : part
+    )),
+  ]
 }
 
 function ChipList({ items }: { items?: string[] }) {
@@ -516,6 +521,7 @@ function ProjectCaseStudy({ project }: { project: Project }) {
                 ? <a key={resource.label} href={resource.href} target="_blank" rel="noreferrer"><span>{renderCaseStudyText(resource.label)}<small>{resource.note}</small></span><ExternalLink size={16} /></a>
                 : <div className="resource-list-entry" key={resource.label}><span>{renderCaseStudyText(resource.label)}<small>{resource.note}</small></span></div>)}</div> : null}
               {section.afterTableParagraphs?.map((paragraph, index) => <p key={index}>{renderCaseStudyText(paragraph)}</p>)}
+              {section.afterTableItems?.length ? <ul className="case-list">{section.afterTableItems.map((item) => <li key={item}>{renderCaseStudyText(item)}</li>)}</ul> : null}
             </ProjectSection>
           )) : <>
             {project.problem && <ProjectSection title="Problem / motivation"><p>{project.problem}</p></ProjectSection>}

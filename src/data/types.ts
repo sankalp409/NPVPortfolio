@@ -47,6 +47,7 @@ export interface Project {
     afterItems?: string[]
     table?: { headers: [string, string]; rows: { label: string; value: string }[] }
     afterTableParagraphs?: string[]
+    afterTableItems?: string[]
     quote?: string
     links?: { label: string; href?: string; note?: string }[]
   }[]

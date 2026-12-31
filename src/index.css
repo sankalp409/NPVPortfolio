@@ -313,8 +313,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .page-hero-ink .page-hero-inner > p { color: #d0d0ca; }
 .page-hero-meta { min-height: 47px; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid var(--line); color: #454540; font-size: 10px; }
 .page-hero-ink .page-hero-meta { border-color: var(--line-light); color: #d0d0ca; }
+.projects-archive-hero { padding-top: 48px; padding-bottom: 20px; }
+.projects-archive-hero .eyebrow { margin-bottom: 20px; }
+.projects-archive-hero .page-hero-inner > p { margin: 16px 0 20px; }
+.projects-archive-hero .page-hero-meta { min-height: 40px; }
 
-.archive-section { padding: 35px max(5.2vw, calc((100vw - 1400px)/2)) 100px; background: var(--paper); }
+.archive-section { padding: 24px max(5.2vw, calc((100vw - 1400px)/2)) 100px; background: var(--paper); }
 .archive-toolbar { max-width: 1400px; margin: 0 auto; display: flex; align-items: end; flex-wrap: wrap; gap: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
 .filter-stack { flex: 1 1 370px; }
 .filter-label { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 10px; margin-bottom: 10px; }
@@ -369,6 +373,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .case-section-body > p { max-width: 760px; margin: 0; color: #393934; font-size: 15px; line-height: 1.85; }
 .case-section-body > p + p { margin-top: 12px; }
 .case-section-body > p + .case-list, .case-section-body > .case-list + p { margin-top: 12px; }
+.case-inline-bullet { display: inline-block; margin-right: 5px; color: #171713; font-size: 1.2em; font-weight: 700; line-height: 1; }
 .component-columns { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 25px; }
 .component-columns h3 { margin: 0 0 8px; color: var(--muted); font: 10px var(--mono); text-transform: uppercase; }
 .component-columns ul, .case-list { margin: 0; padding-left: 20px; color: #393934; font-size: 14px; line-height: 1.9; list-style: disc outside; }
@@ -567,7 +572,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .page-hero h1 { font-size: clamp(68px, 20vw, 112px); }
   .page-hero-inner > p { margin: 20px 0 27px; font-size: 14px; }
   .page-hero-meta { font-size: 9px; min-height: 43px; }
-  .archive-section { padding: 25px 20px 65px; }
+  .archive-section { padding: 20px 20px 65px; }
+  .projects-archive-hero { padding: 32px 20px 18px; }
+  .projects-archive-hero .eyebrow { margin-bottom: 17px; }
+  .projects-archive-hero .page-hero-inner > p { margin: 15px 0 18px; }
+  .projects-archive-hero .page-hero-meta { min-height: 40px; }
   .archive-toolbar { align-items: stretch; gap: 13px; }
   .filter-stack { flex-basis: 100%; }
   .filter-chip { padding: 8px; font-size: 9px; }
