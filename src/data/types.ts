@@ -19,6 +19,7 @@ export interface Project {
   featured: boolean
   status?: string
   year?: string
+  caseStudyHeading?: string
   technologies: string[]
   hardware?: string[]
   software?: string[]
@@ -38,6 +39,17 @@ export interface Project {
   resources?: { label: string; href: string; note?: string }[]
   relatedProjects?: string[]
   specifications?: { label: string; value: string }[]
+  caseStudy?: {
+    title: string
+    paragraphs?: string[]
+    items?: string[]
+    columns?: { title: string; items: string[] }[]
+    afterItems?: string[]
+    table?: { headers: [string, string]; rows: { label: string; value: string }[] }
+    afterTableParagraphs?: string[]
+    quote?: string
+    links?: { label: string; href?: string; note?: string }[]
+  }[]
 }
 
 export interface Update {

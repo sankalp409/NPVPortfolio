@@ -473,6 +473,14 @@ function ProjectSection({ title, children }: { title: string; children: ReactNod
   return <section className="case-section"><h2>{title}</h2><div className="case-section-body">{children}</div></section>
 }
 
+function renderCaseStudyText(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, index) => (
+    part.startsWith('**') && part.endsWith('**')
+      ? <strong key={index}>{part.slice(2, -2)}</strong>
+      : part
+  ))
+}
+
 function ChipList({ items }: { items?: string[] }) {
   if (!items?.length) return null
   return <div className="tag-row">{items.map((item) => <span className="tag" key={item}>{item}</span>)}</div>
@@ -488,26 +496,41 @@ function ProjectCaseStudy({ project }: { project: Project }) {
   return (
     <>
       <PageMeta title={project.title} description={project.shortDescription} />
-      <section className="case-hero">
+      <section className={`case-hero${project.caseStudy?.length ? ' case-hero-fulltext' : ''}`}>
         <div className="case-breadcrumb"><Link to="/projects"><ArrowLeft size={14} /> ALL PROJECTS</Link><span>PROJECT / {project.number}</span></div>
-        <div className="case-title-row"><div><div className="eyebrow">{project.category} / {project.interestCategory}</div><h1>{project.title}</h1><p>{project.overview}</p></div><div className="case-status">{project.status && <span className="status-label"><i />{project.status}</span>}<span>{project.year ?? 'ENGINEERING NOTE'}</span></div></div>
+        <div className="case-title-row"><div><div className="eyebrow">{project.category} / {project.interestCategory}</div><h1>{project.caseStudyHeading ?? project.title}</h1><p>{project.overview}</p></div><div className="case-status">{project.status && <span className="status-label"><i />{project.status}</span>}<span>{project.year ?? 'ENGINEERING NOTE'}</span></div></div>
         <ProjectVisual number={project.number} title={project.title} image={project.coverImage} />
       </section>
       <div className="case-content">
         <aside className="case-sidebar"><span className="eyebrow">CASE FILE / {project.number}</span><div className="case-sidebar-block"><span>INTEREST</span><b>{project.interestCategory}</b></div>{project.year && <div className="case-sidebar-block"><span>YEAR</span><b>{project.year}</b></div>}<div className="case-sidebar-block"><span>TECHNOLOGIES</span><ChipList items={project.technologies} /></div><Link className="text-link" to="/projects"><ArrowLeft size={14} /> Back to archive</Link></aside>
-        <article className="case-main">
-          {project.problem && <ProjectSection title="Problem / motivation"><p>{project.problem}</p></ProjectSection>}
-          {project.objective && <ProjectSection title="Objective"><p>{project.objective}</p></ProjectSection>}
-          {project.contribution && <ProjectSection title="My contribution"><p>{project.contribution}</p></ProjectSection>}
-          {project.implementation && <ProjectSection title="Design & implementation"><p>{project.implementation}</p></ProjectSection>}
-          {project.hardware?.length || project.software?.length ? <ProjectSection title="System components"><div className="component-columns">{project.hardware?.length ? <div><h3>Hardware</h3><ul>{project.hardware.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}{project.software?.length ? <div><h3>Software & tools</h3><ul>{project.software.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}</div></ProjectSection> : null}
-          {project.challenges && <ProjectSection title="Engineering notes"><p>{project.challenges}</p></ProjectSection>}
-          {project.specifications?.length ? <ProjectSection title={project.slug === 'embedded-bioimpedance-spectroscopy' ? 'Documented reference-network results' : 'Documented simulation results'}><p className="results-note">{project.slug === 'embedded-bioimpedance-spectroscopy' ? 'Values below are reported in the supplied term report for a 10-sample Z-TEST reference network. They are not independently reproduced measurements.' : 'Values below are simulation results documented in the report, not measurements from physical hardware.'}</p><dl className="spec-table">{project.specifications.map((spec) => <div key={spec.label}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}</dl></ProjectSection> : null}
-          {project.results && !project.specifications?.length && <ProjectSection title="Results / evaluation"><p>{project.results}</p></ProjectSection>}
-          {project.limitations?.length ? <ProjectSection title="Limitations"><ul className="case-list">{project.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul></ProjectSection> : null}
-          {project.futureWork?.length ? <ProjectSection title={project.slug === 'embedded-bioimpedance-spectroscopy' ? 'Next validation steps' : 'Future work'}><ol className="case-list ordered">{project.futureWork.map((item) => <li key={item}>{item}</li>)}</ol></ProjectSection> : null}
-          {gallery.length || project.videoUrl ? <ProjectSection title="Project imagery">{gallery.length > 0 && <div className="gallery-grid">{gallery.map((image) => <div className="gallery-placeholder" key={image.src}><ProjectVisual number={project.number} title={project.title} compact image={image} /><p>{image.caption ?? image.alt}</p><code>{image.src}</code></div>)}</div>}{project.videoUrl && <a className="text-link" href={project.videoUrl} target="_blank" rel="noreferrer">View project video <ExternalLink size={14} /></a>}{gallery.some((image) => !image.available) && <p className="mono-note">Illustrative placeholder panels only. Set the image availability flag after adding the named local asset.</p>}</ProjectSection> : null}
-          {project.resources?.length ? <ProjectSection title="Resources & attribution"><div className="resource-list">{project.resources.map((resource) => <a key={resource.href} href={resource.href} target="_blank" rel="noreferrer"><span>{resource.label}<small>{resource.note}</small></span><ExternalLink size={16} /></a>)}</div></ProjectSection> : null}
+        <article className={`case-main${project.caseStudy?.length ? ' case-main-fulltext' : ''}`}>
+          {project.caseStudy?.length ? project.caseStudy.map((section) => (
+            <ProjectSection title={section.title} key={section.title}>
+              {section.paragraphs?.map((paragraph, index) => <p key={index}>{renderCaseStudyText(paragraph)}</p>)}
+              {section.items?.length ? <ul className="case-list">{section.items.map((item) => <li key={item}>{renderCaseStudyText(item)}</li>)}</ul> : null}
+              {section.columns?.length ? <div className="component-columns">{section.columns.map((column) => <div key={column.title}><h3>{column.title}</h3><ul>{column.items.map((item) => <li key={item}>{renderCaseStudyText(item)}</li>)}</ul></div>)}</div> : null}
+              {section.afterItems?.map((paragraph, index) => <p key={index}>{renderCaseStudyText(paragraph)}</p>)}
+              {section.table && <dl className="spec-table"><div className="spec-table-header"><dt>{section.table.headers[0]}</dt><dd>{section.table.headers[1]}</dd></div>{section.table.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>}
+              {section.quote && <blockquote className="case-quote">{section.quote}</blockquote>}
+              {section.links?.length ? <div className="resource-list">{section.links.map((resource) => resource.href
+                ? <a key={resource.label} href={resource.href} target="_blank" rel="noreferrer"><span>{renderCaseStudyText(resource.label)}<small>{resource.note}</small></span><ExternalLink size={16} /></a>
+                : <div className="resource-list-entry" key={resource.label}><span>{renderCaseStudyText(resource.label)}<small>{resource.note}</small></span></div>)}</div> : null}
+              {section.afterTableParagraphs?.map((paragraph, index) => <p key={index}>{renderCaseStudyText(paragraph)}</p>)}
+            </ProjectSection>
+          )) : <>
+            {project.problem && <ProjectSection title="Problem / motivation"><p>{project.problem}</p></ProjectSection>}
+            {project.objective && <ProjectSection title="Objective"><p>{project.objective}</p></ProjectSection>}
+            {project.contribution && <ProjectSection title="My contribution"><p>{project.contribution}</p></ProjectSection>}
+            {project.implementation && <ProjectSection title="Design & implementation"><p>{project.implementation}</p></ProjectSection>}
+            {project.hardware?.length || project.software?.length ? <ProjectSection title="System components"><div className="component-columns">{project.hardware?.length ? <div><h3>Hardware</h3><ul>{project.hardware.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}{project.software?.length ? <div><h3>Software & tools</h3><ul>{project.software.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}</div></ProjectSection> : null}
+            {project.challenges && <ProjectSection title="Engineering notes"><p>{project.challenges}</p></ProjectSection>}
+            {project.specifications?.length ? <ProjectSection title={project.slug === 'embedded-bioimpedance-spectroscopy' ? 'Documented reference-network results' : 'Documented simulation results'}><p className="results-note">{project.slug === 'embedded-bioimpedance-spectroscopy' ? 'Values below are reported in the supplied term report for a 10-sample Z-TEST reference network. They are not independently reproduced measurements.' : 'Values below are simulation results documented in the report, not measurements from physical hardware.'}</p><dl className="spec-table">{project.specifications.map((spec) => <div key={spec.label}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}</dl></ProjectSection> : null}
+            {project.results && !project.specifications?.length && <ProjectSection title="Results / evaluation"><p>{project.results}</p></ProjectSection>}
+            {project.limitations?.length ? <ProjectSection title="Limitations"><ul className="case-list">{project.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul></ProjectSection> : null}
+            {project.futureWork?.length ? <ProjectSection title={project.slug === 'embedded-bioimpedance-spectroscopy' ? 'Next validation steps' : 'Future work'}><ol className="case-list ordered">{project.futureWork.map((item) => <li key={item}>{item}</li>)}</ol></ProjectSection> : null}
+            {gallery.length || project.videoUrl ? <ProjectSection title="Project imagery">{gallery.length > 0 && <div className="gallery-grid">{gallery.map((image) => <div className="gallery-placeholder" key={image.src}><ProjectVisual number={project.number} title={project.title} compact image={image} /><p>{image.caption ?? image.alt}</p><code>{image.src}</code></div>)}</div>}{project.videoUrl && <a className="text-link" href={project.videoUrl} target="_blank" rel="noreferrer">View project video <ExternalLink size={14} /></a>}{gallery.some((image) => !image.available) && <p className="mono-note">Illustrative placeholder panels only. Set the image availability flag after adding the named local asset.</p>}</ProjectSection> : null}
+            {project.resources?.length ? <ProjectSection title="Resources & attribution"><div className="resource-list">{project.resources.map((resource) => <a key={resource.href} href={resource.href} target="_blank" rel="noreferrer"><span>{resource.label}<small>{resource.note}</small></span><ExternalLink size={16} /></a>)}</div></ProjectSection> : null}
+          </>}
           {related.length > 0 && <ProjectSection title="Related projects"><div className="related-grid">{related.map((item) => <Link key={item.slug} to={`/projects/${item.slug}`}><span>PROJECT / {item.number}</span><b>{item.title}</b><ArrowUpRight size={16} /></Link>)}</div></ProjectSection>}
         </article>
       </div>
