@@ -35,9 +35,10 @@ export function SiteShell() {
           {menuOpen ? <X size={21} /> : <Menu size={21} />}
         </button>
         <nav className={`primary-nav${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
-          {links.map(({ to, label, end }) => (
+          {links.map(({ to, label, end }, index) => (
             <NavLink key={to} to={to} end={end} onClick={closeMenu} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-              {label}
+              <span>{index + 1}.</span>
+              <span>{label}</span>
             </NavLink>
           ))}
         </nav>

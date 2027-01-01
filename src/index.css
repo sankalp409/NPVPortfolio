@@ -83,10 +83,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .listen-mobile-control:hover { border-color: var(--orange); color: var(--orange); }
 .listen-error { display: block; margin-top: 8px; color: #ffb4a8; font-size: 9px; line-height: 1.4; }
 .primary-nav { display: flex; align-items: center; gap: clamp(20px, 3vw, 46px); height: 100%; }
-.nav-link { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 100%; font-size: 12px; color: rgba(255,255,255,.88); transition: color .2s ease; }
-.nav-link::after { position: absolute; content: ""; height: 2px; left: 0; right: 100%; bottom: 0; background: var(--orange); transition: right .22s ease; }
+.nav-link { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 100%; font-size: 12px; font-weight: 700; color: rgba(255,255,255,.88); text-transform: uppercase; transition: color .2s ease; }
+.nav-link > span:last-child { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
 .nav-link:hover, .nav-link.active { color: var(--cream); }
-.nav-link.active::after, .nav-link:hover::after { right: 0; }
 .menu-toggle { display: none; color: var(--cream); background: transparent; border: 0; padding: 8px; }
 
 .hero-section { padding: 75px max(5.2vw, calc((100vw - 1400px)/2)) 0; background: var(--ink); color: var(--cream); position: relative; overflow: hidden; }
@@ -457,7 +456,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .primary-nav { position: absolute; top: 64px; left: 0; right: 0; height: auto; padding: 0 22px; display: flex; flex-direction: column; align-items: stretch; gap: 0; overflow: hidden; max-height: 0; visibility: hidden; background: var(--ink); border-bottom: 0 solid var(--line-light); transition: max-height .3s ease, padding .3s ease, border-width .3s ease, visibility 0s linear .3s; }
   .primary-nav.is-open { max-height: 390px; padding: 8px 22px 18px; border-bottom-width: 1px; visibility: visible; transition-delay: 0s; }
   .nav-link { min-height: 48px; height: auto; border-bottom: 1px solid var(--line-light); font-size: 14px; }
-  .nav-link::after { display: none; }
   .hero-section { padding: 44px 20px 0; }
   .hero-grid { min-height: auto; display: flex; flex-direction: column; align-items: stretch; gap: 29px; }
   .hero-copy { padding: 0; }
