@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from 'react'
 import { useForm } from '@formspree/react'
-import { ArrowDown, ArrowLeft, ArrowUpRight, Check, Copy, ExternalLink, MapPin, Search } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Check, Copy, Download, ExternalLink, MapPin, Search } from 'lucide-react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { FieldnoteCard } from './components/FieldnoteCard'
 import { ExplorationSection } from './components/ExplorationSection'
@@ -35,9 +35,25 @@ function SectionHeading({ index, eyebrow, title, inverse = false }: { index?: st
 
 function ResumeControl({ compact = false }: { compact?: boolean }) {
   return (
-    <a className={`button button-outline${compact ? ' button-small' : ''}`} href={profile.contact.resumePath} download="Narayan-Prasad-Resume.pdf" title="Download Narayan Prasad's résumé PDF.">
-      {compact ? 'Download PDF' : 'Download resume'} <ArrowDown size={15} />
-    </a>
+    <div className={`resume-actions${compact ? ' resume-actions-compact' : ''}`}>
+      <a
+        className={`button button-outline${compact ? ' button-small' : ''}`}
+        href={profile.contact.resumePath}
+        target="_blank"
+        rel="noreferrer"
+      >
+        View resume
+      </a>
+      <a
+        className={`button button-outline resume-download${compact ? ' button-small' : ''}`}
+        href={profile.contact.resumePath}
+        download="Narayan-Prasad-Resume.pdf"
+        aria-label="Download resume"
+        title="Download resume"
+      >
+        <Download size={15} aria-hidden="true" />
+      </a>
+    </div>
   )
 }
 
@@ -93,7 +109,7 @@ export function HomePage() {
                   <img className="hero-portrait" src={profile.portraitPath} alt={`Portrait of ${profile.name}`} />
                 ) : (
                   <div className="hero-portrait-placeholder" role="img" aria-label={`Placeholder for ${profile.name}'s portrait`}>
-                    <strong>NP</strong>
+                    <strong>NPV</strong>
                     <span>ADD PROFILE PHOTO</span>
                   </div>
                 )}
@@ -332,7 +348,7 @@ export function AboutPage() {
       <section className="page-hero page-hero-paper about-hero"><div className="page-hero-inner"><div className="eyebrow">ABOUT / ME</div><h1>Curious by<br /><em>construction.</em></h1><p>Electronics and Communication Engineering student, learning through circuits, code, prototypes, and research.</p></div></section>
       <section className="about-body section-paper">
         <div className="about-lead"><div className="section-index">INTRODUCTION</div><h2>Hardware and software<br />are better <em>together.</em></h2></div>
-        <div className="about-text"><p>{profile.about}</p><p>As a student, I’m building a foundation through hands-on experimentation and documented learning. I’m interested in the full path from sensing and circuit design through firmware, communication, and analysis.</p><div className="about-facts"><span><MapPin size={14} /> {profile.location}</span><span>{profile.education.period} / CURRENT STUDIES</span></div></div>
+        <div className="about-text"><p>{profile.about}</p><p>As a student, I’m building a foundation through hands-on experimentation and documented learning. I’m interested in the full path from sensing and circuit design through firmware, communication, and analysis.</p></div>
       </section>
       <section className="education-section"><div className="section-inner education-layout"><div><SectionHeading eyebrow="EDUCATION" title={<>Learning the<br /><em>language of systems.</em></>} /></div><article className="education-card"><span className="eyebrow">2024 — 2028 / UNDERGRADUATE</span><h3>{profile.education.institution}</h3><p>{profile.education.degree}</p><p>{profile.education.discipline}<br />{profile.education.specialization}</p><span className="education-place"><MapPin size={14} /> {profile.education.location}</span></article></div></section>
       <section className="section section-paper"><div className="section-inner"><SectionHeading  eyebrow="TOOLS & METHODS" title={<>Skills in the<br /><em>workbench.</em></>} /><div className="skills-table">{skills.map((group) => <div className="skill-row" key={group.group}><h3>{group.group}</h3><ChipList items={group.items} /></div>)}</div></div></section>

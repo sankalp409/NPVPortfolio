@@ -69,7 +69,7 @@ export function SiteShell() {
         <header className="site-header">
           <div className="header-brand-group">
             <Link className="wordmark" to="/" aria-label="Narayan Prasad home" onClick={closeMenu}>
-              <span className="wordmark-mark">NP</span>
+              <span className="wordmark-mark">NPV</span>
               <span className="wordmark-name">NARAYAN<br />PRASAD</span>
             </Link>
             <button

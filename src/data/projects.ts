@@ -1980,7 +1980,7 @@ export const projects: Project[] = [
           'Build photographs.',
         ],
         links: [
-          { label: '**GitHub Repository:** [Add GitHub Link]', note: 'The repository URL was not included in the supplied PDF.' },
+          { label: '**GitHub Repository:** https://github.com/NP-Vishwakarma/LM3915-Audio-VU-Meter ', href: 'https://github.com/NP-Vishwakarma/LM3915-Audio-VU-Meter' },
         ],
       },
       {
@@ -2023,7 +2023,6 @@ export const projects: Project[] = [
       {
         title: '📂 PROJECT RESOURCES',
         items: [
-          'GitHub Repository: [Add GitHub Link]',
           'Circuit Schematics',
           'PCB Design Files',
           'Gerber Files for PCB Fabrication',

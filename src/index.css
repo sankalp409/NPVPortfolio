@@ -105,6 +105,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .button-outline:disabled { opacity: .53; cursor: not-allowed; }
 .button-small { min-height: 36px; padding: 0 10px; color: var(--ink); border-color: var(--line); font-size: 10px; }
 .button-small:disabled { color: var(--muted); }
+.resume-actions { display: inline-flex; align-items: center; gap: 6px; }
+.resume-actions .button { gap: 8px; }
+.resume-download { width: 45px; padding: 0; }
+.resume-actions-compact .resume-download { width: 36px; }
 .hero-art-wrap { max-width: 620px; justify-self: end; width: 100%; }
 .hero-art { min-height: 470px; position: relative; isolation: isolate; overflow: hidden; border: 1px solid rgba(255,255,255,.24); background: #1c1c1c; }
 .hero-art::before { content: ""; position: absolute; inset: 14px; border: 1px solid rgba(255,255,255,.12); pointer-events: none; z-index: 2; }
@@ -180,7 +184,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .achievement-type { text-align: right; }
 .achievement-date { text-align: right; color: var(--cream); }
 .contact-callout { min-height: 350px; position: relative; overflow: hidden; padding: 74px max(5.2vw, calc((100vw - 1400px)/2)); background: var(--ink); color: var(--cream); background-image: var(--grain); background-repeat: repeat; background-size: 180px 180px; background-blend-mode: soft-light; }
-.contact-callout::after { content: "NP"; position: absolute; right: 9%; bottom: -100px; color: rgba(255,255,255,.06); font: 360px/.8 var(--display); pointer-events: none; }
+.contact-callout::after { content: "NPV"; position: absolute; right: 9%; bottom: -100px; color: rgba(255,255,255,.06); font: 360px/.8 var(--display); pointer-events: none; }
 .callout-index { font-size: 10px; }
 .contact-callout h2 { position: relative; z-index: 1; margin: 20px 0 13px; font: 400 clamp(44px, 7vw, 83px)/.92 var(--display); text-transform: uppercase; }
 .contact-callout > p { position: relative; z-index: 1; color: #d0d0ca; font-size: 14px; }
@@ -325,7 +329,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .contact-option > p { margin: 0; color: var(--muted); font-size: 13px; }
 .contact-option > button { justify-self: start; border: 0; display: inline-flex; gap: 5px; align-items: center; background: none; cursor: pointer; color: var(--muted); font-size: 11px; }
 .contact-option > button:hover { color: var(--orange); }
-.contact-option .button-small { grid-column: 2; justify-self: start; }
+.contact-option .resume-actions { grid-column: 2; justify-self: start; }
 .copy-status { min-height: 18px; margin-top: 9px; color: var(--orange-dark); font-size: 10px; }
 .contact-form { display: grid; align-content: start; gap: 17px; }
 .contact-form-heading > .eyebrow { color: var(--orange); }
