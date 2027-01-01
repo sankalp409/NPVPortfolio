@@ -289,10 +289,10 @@ export function ProjectsPage() {
         </div>
         {filteredProjects.length > 0 ? (
           <div className="projects-grid">
-            {filteredProjects.map((project) => (
+            {filteredProjects.map((project, index) => (
               <article className="project-directory-card" key={project.slug}>
                 <div className="project-directory-meta">
-                  <span>PROJECT / {project.fieldnote.number}</span>
+                  <span>PROJECT / {String(index + 1).padStart(2, '0')}</span>
                   <span>{getCategoryLabel(project.interestCategory)}</span>
                 </div>
                 <h2><Link to={`/projects/${project.slug}`}>{project.title}</Link></h2>
