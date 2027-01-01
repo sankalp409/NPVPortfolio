@@ -69,8 +69,8 @@ export function SiteShell() {
         <header className="site-header">
           <div className="header-brand-group">
             <Link className="wordmark" to="/" aria-label="Narayan Prasad home" onClick={closeMenu}>
-              <span className="wordmark-mark">NPV</span>
-              <span className="wordmark-name">NARAYAN<br />PRASAD</span>
+              <span className="wordmark-mark">NP</span>
+              <span className="wordmark-name">VISHWAKARMA</span>
             </Link>
             <button
               className="nav-theme-toggle"
@@ -79,7 +79,7 @@ export function SiteShell() {
               aria-pressed={theme !== 'light'}
               onClick={cycleTheme}
             >
-              <span>Invert</span>
+              <span>TUNE</span>
             </button>
           </div>
           <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
