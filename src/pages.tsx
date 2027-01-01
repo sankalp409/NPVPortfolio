@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from 'react'
 import { useForm } from '@formspree/react'
-import { ArrowDown, ArrowLeft, ArrowUpRight, Check, Copy, ExternalLink, MapPin } from 'lucide-react'
+import { ArrowDown, ArrowLeft, ArrowUpRight, Check, Copy, ExternalLink, MapPin, Search } from 'lucide-react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { FieldnoteCard } from './components/FieldnoteCard'
 import { ExplorationSection } from './components/ExplorationSection'
@@ -9,7 +9,7 @@ import { achievements } from './data/achievements'
 import { profile } from './data/profile'
 import { projects } from './data/projects'
 import { skills } from './data/skills'
-import type { ExplorationDeckId, Project } from './data/types'
+import type { ExplorationDeckId, InterestCategory, Project } from './data/types'
 
 function PageMeta({ title, description }: { title: string; description: string }) {
   useEffect(() => {
@@ -221,6 +221,98 @@ function ProjectCaseStudy({ project }: { project: Project }) {
           {related.length > 0 && <ProjectSection title="Related projects"><div className="related-grid">{related.map((item) => <Link key={item.slug} to={`/projects/${item.slug}`}><span>PROJECT / {item.number}</span><b>{item.title}</b><ArrowUpRight size={16} /></Link>)}</div></ProjectSection>}
         </article>
       </div>
+      <ContactCallout />
+    </>
+  )
+}
+
+export function ProjectsPage() {
+  const [category, setCategory] = useState<'All' | InterestCategory>('All')
+  const [search, setSearch] = useState('')
+  const categories: { label: string; value: InterestCategory }[] = [
+    { label: 'EMBEDDED & IOT', value: 'Embedded/IoT' },
+    { label: 'AUDIO', value: 'Audio' },
+    { label: 'ROBOTICS & VLSI', value: 'Miscellaneous' },
+  ]
+  const getCategoryLabel = (value: InterestCategory) => categories.find((item) => item.value === value)?.label ?? value
+  const query = search.trim().toLowerCase()
+  const selectedCategoryLabel = category === 'All' ? 'ALL AREAS' : getCategoryLabel(category)
+  const filteredProjects = projects
+    .filter((project) => {
+      const matchesCategory = category === 'All' || project.interestCategory === category
+      const searchableText = [project.title, project.shortDescription, ...project.technologies].join(' ').toLowerCase()
+      return matchesCategory && searchableText.includes(query)
+    })
+    .sort((first, second) => Number(first.fieldnote.number) - Number(second.fieldnote.number))
+
+  return (
+    <>
+      <PageMeta title="Projects" description="Browse Narayan Prasad's embedded systems, electronics, audio, robotics, and digital design projects." />
+      <section className="projects-directory" aria-label="Project directory">
+        <h1 className="sr-only">Projects</h1>
+        <div className="projects-toolbar">
+          <div className="projects-filters" role="group" aria-label="Filter projects by category">
+            <button
+              type="button"
+              aria-pressed={category === 'All'}
+              className={`projects-filter${category === 'All' ? ' is-active' : ''}`}
+              onClick={() => setCategory('All')}
+            >
+              ALL
+            </button>
+            {categories.map((item) => (
+              <button
+                type="button"
+                key={item.value}
+                aria-pressed={category === item.value}
+                className={`projects-filter${category === item.value ? ' is-active' : ''}`}
+                onClick={() => setCategory(item.value)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+          <label className="projects-search">
+            <Search size={14} aria-hidden="true" />
+            <span className="sr-only">Search projects</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Search title or technology"
+            />
+          </label>
+        </div>
+        <div className="projects-directory-meta" aria-live="polite">
+          <span>PROJECT ARCHIVE / {String(filteredProjects.length).padStart(2, '0')} PROJECTS</span>
+          <span>{selectedCategoryLabel}</span>
+        </div>
+        {filteredProjects.length > 0 ? (
+          <div className="projects-grid">
+            {filteredProjects.map((project) => (
+              <article className="project-directory-card" key={project.slug}>
+                <div className="project-directory-meta">
+                  <span>PROJECT / {project.fieldnote.number}</span>
+                  <span>{getCategoryLabel(project.interestCategory)}</span>
+                </div>
+                <h2><Link to={`/projects/${project.slug}`}>{project.title}</Link></h2>
+                <p>{project.shortDescription}</p>
+                <div className="project-directory-tags" aria-label="Technologies">
+                  {project.technologies.slice(0, 4).map((technology) => <span className="tag" key={technology}>{technology}</span>)}
+                </div>
+                <div className="project-directory-footer">
+                  <span>{project.status ?? project.year ?? 'ENGINEERING NOTES'}</span>
+                  <Link to={`/projects/${project.slug}`} aria-label={`View ${project.title} project`}>
+                    View project <ArrowUpRight size={13} aria-hidden="true" />
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <p className="projects-empty-state">No projects match this search. Try another term or category.</p>
+        )}
+      </section>
       <ContactCallout />
     </>
   )

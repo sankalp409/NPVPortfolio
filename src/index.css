@@ -220,6 +220,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .case-title-row p { max-width: 690px; color: #393934; font-size: 16px; line-height: 1.8; margin: 18px 0 0; }
 .case-status { display: grid; justify-items: end; gap: 9px; flex: 0 0 auto; color: #5a5a54; font-size: 10px; }
 .case-hero > .project-visual { max-width: 1400px; margin: auto; min-height: 360px; }
+.projects-directory { padding: 18px max(5.2vw, calc((100vw - 1400px)/2)) 72px; background: var(--paper); color: var(--ink); }
+.projects-toolbar { max-width: 1400px; margin: 0 auto 15px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.projects-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+.projects-filter { min-height: 30px; padding: 0 9px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: 9px var(--mono); text-transform: uppercase; cursor: pointer; }
+.projects-filter:hover, .projects-filter.is-active { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+.projects-search { display: flex; min-width: 210px; align-items: center; gap: 7px; padding: 0 8px; border-bottom: 1px solid var(--line); color: var(--muted); }
+.projects-search input { width: 100%; min-height: 30px; border: 0; outline: 0; background: transparent; color: var(--ink); font: 9px var(--mono); }
+.projects-search input::placeholder { color: var(--muted); }
+.projects-directory-meta, .project-directory-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font: 8px var(--mono); letter-spacing: .04em; text-transform: uppercase; }
+.projects-directory-meta { max-width: 1400px; margin: 0 auto 9px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.projects-grid { max-width: 1400px; margin: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.project-directory-card { min-width: 0; min-height: 166px; display: flex; flex-direction: column; padding: 12px 14px 9px; border: 1px solid var(--line); background: var(--paper); transition: border-color .2s, background-color .2s; }
+.project-directory-card:hover { border-color: var(--ink); background: var(--paper-deep); }
+.project-directory-card h2 { margin: 10px 0 4px; font: 400 clamp(22px, 2vw, 29px)/.95 var(--display); text-transform: uppercase; }
+.project-directory-card h2 a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.project-directory-card > p { margin: 0 0 9px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+.project-directory-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.project-directory-tags .tag { padding: 3px 5px; font-size: 8px; }
+.project-directory-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 9px; color: var(--muted); font: 8px var(--mono); text-transform: uppercase; }
+.project-directory-footer > a { display: inline-flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 700; white-space: nowrap; }
+.project-directory-footer > a:hover { color: var(--orange-dark); }
+.projects-empty-state { max-width: 1400px; margin: 32px auto; padding: 26px; border: 1px dashed var(--line); color: var(--muted); font-size: 12px; text-align: center; }
 .case-content { max-width: 1400px; margin: auto; padding: 66px max(5.2vw, calc((100vw - 1400px)/2)); display: grid; grid-template-columns: 220px minmax(0,1fr); gap: 8vw; background: var(--cream); }
 .case-sidebar { align-self: start; position: sticky; top: 24px; }
 .case-sidebar > .eyebrow { color: var(--orange); margin-bottom: 20px; }
@@ -342,6 +364,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .case-title-row h1 { font-size: clamp(54px, 9vw, 85px); }
   .case-title-row { align-items: start; }
   .about-body, .contact-body { padding-left: 7vw; padding-right: 7vw; }
+  .projects-directory { padding-right: 4vw; padding-left: 4vw; }
 }
 @media (max-width: 680px) {
   html { scroll-padding-top: 68px; }
@@ -389,6 +412,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .page-hero h1 { font-size: clamp(68px, 20vw, 112px); }
   .page-hero-inner > p { margin: 20px 0 27px; font-size: 14px; }
   .case-hero { padding: 25px 20px 27px; }
+  .projects-directory { padding: 16px 20px 50px; }
+  .projects-toolbar { align-items: stretch; flex-direction: column; }
+  .projects-search { min-width: 0; }
+  .projects-directory-meta, .project-directory-meta { font-size: 7px; }
+  .projects-grid { grid-template-columns: 1fr; gap: 10px; }
+  .project-directory-card { min-height: 150px; }
+  .project-directory-card h2 { font-size: 27px; }
   .case-title-row { display: block; margin: 50px 0 24px; }
   .case-title-row h1 { font-size: clamp(38px, 12.2vw, 52px); overflow-wrap: anywhere; }
   .case-title-row p { font-size: 14px; }

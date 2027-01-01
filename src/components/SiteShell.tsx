@@ -5,10 +5,10 @@ import { ListenPlayer } from './ListenPlayer'
 import type { ExplorationDeckId } from '../data/types'
 
 const links = [
-  { to: '/', label: 'Home', end: true, sectionLink: false },
-  { to: '/about', label: 'About', sectionLink: false },
-  { to: '/#exploration-title', label: 'Project', sectionLink: true },
-  { to: '/contact', label: 'Contact', sectionLink: false },
+  { to: '/', label: 'Home', end: true },
+  { to: '/about', label: 'About' },
+  { to: '/projects', label: 'Project' },
+  { to: '/contact', label: 'Contact' },
 ]
 
 export function SiteShell() {
@@ -74,18 +74,12 @@ export function SiteShell() {
               {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
               <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
             </button>
-            {links.map(({ to, label, end, sectionLink }, index) => {
-              const content = (
-                <>
-                  <span>{index + 1}.</span>
-                  <span>{label}</span>
-                </>
-              )
-
-              return sectionLink
-                ? <Link key={to} to={to} onClick={closeMenu} className="nav-link">{content}</Link>
-                : <NavLink key={to} to={to} end={end} onClick={closeMenu} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>{content}</NavLink>
-            })}
+            {links.map(({ to, label, end }, index) => (
+              <NavLink key={to} to={to} end={end} onClick={closeMenu} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+                <span>{index + 1}.</span>
+                <span>{label}</span>
+              </NavLink>
+            ))}
           </nav>
         </header>
         <main id="main" key={location.pathname}>
