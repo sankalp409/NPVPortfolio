@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useForm } from '@formspree/react'
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, ExternalLink, MapPin, Search } from 'lucide-react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { ArrowDown, ArrowLeft, ArrowUpRight, Check, Copy, ExternalLink, MapPin } from 'lucide-react'
+import { Link, useParams } from 'react-router-dom'
 import { ExplorationSection } from './components/ExplorationSection'
-import { ProjectCard } from './components/ProjectCard'
 import { ProjectVisual } from './components/ProjectVisual'
 import { achievements } from './data/achievements'
 import { profile } from './data/profile'
@@ -65,7 +64,7 @@ export function HomePage() {
             <p className="hero-statement">I build systems where<br /><span>hardware meets software.</span></p>
             <p className="hero-description">{profile.introduction}</p>
             <div className="hero-actions">
-              <Link to="/projects" className="button button-primary">Explore projects <ArrowUpRight size={16} /></Link>
+              <Link to="/#exploration-title" className="button button-primary">Explore projects <ArrowUpRight size={16} /></Link>
               <Link to="/about" className="button button-outline">About me <ArrowUpRight size={16} /></Link>
               <ResumeControl />
             </div>
@@ -108,7 +107,7 @@ export function HomePage() {
           <h2>ABOUT</h2>
           <div className="about-intro-copy">
            
-            <h2>Curiosity turns<br />into <em>circuits.</em></h2>
+            <h3>Curiosity turns<br />into <em>circuits.</em></h3>
             <p>{profile.about}</p>
             <Link className="text-link" to="/about">More about me <ArrowUpRight size={15} /></Link>
           </div>
@@ -139,49 +138,6 @@ function AchievementList() {
       <span className="achievement-date">{achievement.date || '—'}</span>
     </article>
   ))}</div>
-}
-
-export function ProjectArchivePage() {
-  const [searchParams, setSearchParams] = useSearchParams()
-  const [query, setQuery] = useState('')
-  const [layout, setLayout] = useState<'grid' | 'list'>('grid')
-  const interestCategories = ['All', ...Array.from(new Set(projects.map((project) => project.interestCategory)))]
-  const requestedInterest = searchParams.get('interest')
-  const interest = requestedInterest && interestCategories.includes(requestedInterest) ? requestedInterest : 'All'
-  const setInterestFilter = (value: string) => {
-    const next = new URLSearchParams(searchParams)
-    if (value === 'All') next.delete('interest')
-    else next.set('interest', value)
-    setSearchParams(next)
-  }
-  const clearFilters = () => {
-    setQuery('')
-    setSearchParams(new URLSearchParams())
-  }
-  const filtered = projects.filter((project) => {
-    const matchesInterest = interest === 'All' || project.interestCategory === interest
-    const needle = query.trim().toLowerCase()
-    const matchesSearch = !needle || [project.title, project.category, project.shortDescription, ...project.technologies].join(' ').toLowerCase().includes(needle)
-    return matchesInterest && matchesSearch
-  })
-  return (
-    <>
-      <PageMeta title="Projects" description="Browse Narayan Prasad's electronics, embedded systems, IoT, robotics, and research projects." />
-      
-      <section className="archive-section">
-        <div className="archive-toolbar">
-          <div className="filter-stack"><span className="filter-label">FILTER BY TECHNICAL INTEREST</span><div className="filter-chips" role="group" aria-label="Filter by technical interest">{interestCategories.map((item) => <button key={item} type="button" aria-pressed={interest === item} className={`filter-chip${interest === item ? ' selected' : ''}`} onClick={() => setInterestFilter(item)}>{item}</button>)}</div></div>
-          <label className="search-field"><Search size={16} /><span className="sr-only">Search projects by title or technology</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search title or technology" /></label>
-          <div className="view-switch" aria-label="Project layout">
-            <button type="button" aria-pressed={layout === 'grid'} onClick={() => setLayout('grid')}>GRID</button><button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>LIST</button>
-          </div>
-        </div>
-        
-        {filtered.length ? <div className={`project-grid archive-grid ${layout === 'list' ? 'list-layout' : ''}`}>{filtered.map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}</div> : <div className="no-results"><span>NO MATCHING PROJECTS</span><p>Try a different title, technology, category, or interest.</p><button className="text-link" onClick={clearFilters}>Clear filters <ArrowRight size={14} /></button></div>}
-      </section>
-      <ContactCallout />
-    </>
-  )
 }
 
 function ProjectSection({ title, children }: { title: string; children: ReactNode }) {
@@ -217,12 +173,12 @@ function ProjectCaseStudy({ project }: { project: Project }) {
     <>
       <PageMeta title={project.title} description={project.shortDescription} />
       <section className={`case-hero${project.caseStudy?.length ? ' case-hero-fulltext' : ''}`}>
-        <div className="case-breadcrumb"><Link to="/projects"><ArrowLeft size={14} /> ALL PROJECTS</Link><span>PROJECT / {project.number}</span></div>
+        <div className="case-breadcrumb"><Link to="/"><ArrowLeft size={14} /> HOME</Link><span>PROJECT / {project.number}</span></div>
         <div className="case-title-row"><div><div className="eyebrow">{project.category} / {project.interestCategory}</div><h1>{project.caseStudyHeading ?? project.title}</h1><p>{project.overview}</p></div><div className="case-status">{project.status && <span className="status-label"><i />{project.status}</span>}<span>{project.year ?? 'ENGINEERING NOTE'}</span></div></div>
         <ProjectVisual number={project.number} title={project.title} image={project.coverImage} />
       </section>
       <div className="case-content">
-        <aside className="case-sidebar"><span className="eyebrow">CASE FILE / {project.number}</span><div className="case-sidebar-block"><span>INTEREST</span><b>{project.interestCategory}</b></div>{project.year && <div className="case-sidebar-block"><span>YEAR</span><b>{project.year}</b></div>}<div className="case-sidebar-block"><span>TECHNOLOGIES</span><ChipList items={project.technologies} /></div><Link className="text-link" to="/projects"><ArrowLeft size={14} /> Back to archive</Link></aside>
+        <aside className="case-sidebar"><span className="eyebrow">CASE FILE / {project.number}</span><div className="case-sidebar-block"><span>INTEREST</span><b>{project.interestCategory}</b></div>{project.year && <div className="case-sidebar-block"><span>YEAR</span><b>{project.year}</b></div>}<div className="case-sidebar-block"><span>TECHNOLOGIES</span><ChipList items={project.technologies} /></div><Link className="text-link" to="/"><ArrowLeft size={14} /> Back to home</Link></aside>
         <article className={`case-main${project.caseStudy?.length ? ' case-main-fulltext' : ''}`}>
           {project.caseStudy?.length ? project.caseStudy.map((section) => (
             <ProjectSection title={section.title} key={section.title}>
@@ -230,13 +186,16 @@ function ProjectCaseStudy({ project }: { project: Project }) {
               {section.items?.length ? <ul className="case-list">{section.items.map((item) => <li key={item}>{renderCaseStudyText(item)}</li>)}</ul> : null}
               {section.columns?.length ? <div className="component-columns">{section.columns.map((column) => <div key={column.title}><h3>{column.title}</h3><ul>{column.items.map((item) => <li key={item}>{renderCaseStudyText(item)}</li>)}</ul></div>)}</div> : null}
               {section.afterItems?.map((paragraph, index) => <p key={index}>{renderCaseStudyText(paragraph)}</p>)}
-              {section.table && <dl className="spec-table"><div className="spec-table-header"><dt>{section.table.headers[0]}</dt><dd>{section.table.headers[1]}</dd></div>{section.table.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>}
+              {section.table && (section.table.headers.length === 3
+                ? <div className="case-table-wrap"><table className="case-table"><thead><tr>{section.table.headers.map((header) => <th key={header}>{header}</th>)}</tr></thead><tbody>{section.table.rows.map((row) => <tr key={row.label}><th scope="row">{row.label}</th><td>{row.value}</td><td>{row.thirdValue}</td></tr>)}</tbody></table></div>
+                : <dl className="spec-table"><div className="spec-table-header"><dt>{section.table.headers[0]}</dt><dd>{section.table.headers[1]}</dd></div>{section.table.rows.map((row) => <div key={row.label}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}</dl>)}
               {section.quote && <blockquote className="case-quote">{section.quote}</blockquote>}
               {section.links?.length ? <div className="resource-list">{section.links.map((resource) => resource.href
                 ? <a key={resource.label} href={resource.href} target="_blank" rel="noreferrer"><span>{renderCaseStudyText(resource.label)}<small>{resource.note}</small></span><ExternalLink size={16} /></a>
                 : <div className="resource-list-entry" key={resource.label}><span>{renderCaseStudyText(resource.label)}<small>{resource.note}</small></span></div>)}</div> : null}
               {section.afterTableParagraphs?.map((paragraph, index) => <p key={index}>{renderCaseStudyText(paragraph)}</p>)}
               {section.afterTableItems?.length ? <ul className="case-list">{section.afterTableItems.map((item) => <li key={item}>{renderCaseStudyText(item)}</li>)}</ul> : null}
+              {section.subsections?.map((subsection) => <div className="case-subsection" key={subsection.title}><h3>{subsection.title}</h3>{subsection.paragraphs?.map((paragraph, index) => <p key={index}>{renderCaseStudyText(paragraph)}</p>)}{subsection.items?.length ? <ul className="case-list">{subsection.items.map((item) => <li key={item}>{renderCaseStudyText(item)}</li>)}</ul> : null}{subsection.afterItems?.map((paragraph, index) => <p key={index}>{renderCaseStudyText(paragraph)}</p>)}</div>)}
             </ProjectSection>
           )) : <>
             {project.problem && <ProjectSection title="Problem / motivation"><p>{project.problem}</p></ProjectSection>}
@@ -245,10 +204,10 @@ function ProjectCaseStudy({ project }: { project: Project }) {
             {project.implementation && <ProjectSection title="Design & implementation"><p>{project.implementation}</p></ProjectSection>}
             {project.hardware?.length || project.software?.length ? <ProjectSection title="System components"><div className="component-columns">{project.hardware?.length ? <div><h3>Hardware</h3><ul>{project.hardware.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}{project.software?.length ? <div><h3>Software & tools</h3><ul>{project.software.map((item) => <li key={item}>{item}</li>)}</ul></div> : null}</div></ProjectSection> : null}
             {project.challenges && <ProjectSection title="Engineering notes"><p>{project.challenges}</p></ProjectSection>}
-            {project.specifications?.length ? <ProjectSection title={project.slug === 'embedded-bioimpedance-spectroscopy' ? 'Documented reference-network results' : 'Documented simulation results'}><p className="results-note">{project.slug === 'embedded-bioimpedance-spectroscopy' ? 'Values below are reported in the supplied term report for a 10-sample Z-TEST reference network. They are not independently reproduced measurements.' : 'Values below are simulation results documented in the report, not measurements from physical hardware.'}</p><dl className="spec-table">{project.specifications.map((spec) => <div key={spec.label}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}</dl></ProjectSection> : null}
-            {project.results && !project.specifications?.length && <ProjectSection title="Results / evaluation"><p>{project.results}</p></ProjectSection>}
+            {project.specifications?.length ? <ProjectSection title="Specifications"><dl className="spec-table">{project.specifications.map((spec) => <div key={spec.label}><dt>{spec.label}</dt><dd>{spec.value}</dd></div>)}</dl></ProjectSection> : null}
+            {project.results && <ProjectSection title="Results / evaluation"><p>{project.results}</p></ProjectSection>}
             {project.limitations?.length ? <ProjectSection title="Limitations"><ul className="case-list">{project.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul></ProjectSection> : null}
-            {project.futureWork?.length ? <ProjectSection title={project.slug === 'embedded-bioimpedance-spectroscopy' ? 'Next validation steps' : 'Future work'}><ol className="case-list ordered">{project.futureWork.map((item) => <li key={item}>{item}</li>)}</ol></ProjectSection> : null}
+            {project.futureWork?.length ? <ProjectSection title="Future work"><ol className="case-list ordered">{project.futureWork.map((item) => <li key={item}>{item}</li>)}</ol></ProjectSection> : null}
             {gallery.length || project.videoUrl ? <ProjectSection title="Project imagery">{gallery.length > 0 && <div className="gallery-grid">{gallery.map((image) => <div className="gallery-placeholder" key={image.src}><ProjectVisual number={project.number} title={project.title} compact image={image} /><p>{image.caption ?? image.alt}</p><code>{image.src}</code></div>)}</div>}{project.videoUrl && <a className="text-link" href={project.videoUrl} target="_blank" rel="noreferrer">View project video <ExternalLink size={14} /></a>}{gallery.some((image) => !image.available) && <p className="mono-note">Illustrative placeholder panels only. Set the image availability flag after adding the named local asset.</p>}</ProjectSection> : null}
             {project.resources?.length ? <ProjectSection title="Resources & attribution"><div className="resource-list">{project.resources.map((resource) => <a key={resource.href} href={resource.href} target="_blank" rel="noreferrer"><span>{resource.label}<small>{resource.note}</small></span><ExternalLink size={16} /></a>)}</div></ProjectSection> : null}
           </>}
@@ -263,7 +222,7 @@ function ProjectCaseStudy({ project }: { project: Project }) {
 export function ProjectDetailPage() {
   const { slug } = useParams()
   const project = projects.find((item) => item.slug === slug)
-  if (!project) return <div className="inline-not-found"><span>PROJECT NOT FOUND</span><p>This case file is not in the archive.</p><Link to="/projects" className="text-link">Return to projects <ArrowRight size={15} /></Link></div>
+  if (!project) return <div className="inline-not-found"><span>PROJECT NOT FOUND</span><p>This case file is not available.</p><Link to="/" className="text-link">Return home <ArrowUpRight size={15} /></Link></div>
   return <ProjectCaseStudy project={project} />
 }
 

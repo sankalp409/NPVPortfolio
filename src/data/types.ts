@@ -37,8 +37,9 @@ export interface Project {
     paragraphs?: string[]
     items?: string[]
     columns?: { title: string; items: string[] }[]
+    subsections?: { title: string; paragraphs?: string[]; items?: string[]; afterItems?: string[] }[]
     afterItems?: string[]
-    table?: { headers: [string, string]; rows: { label: string; value: string }[] }
+    table?: { headers: [string, string] | [string, string, string]; rows: { label: string; value: string; thirdValue?: string }[] }
     afterTableParagraphs?: string[]
     afterTableItems?: string[]
     quote?: string

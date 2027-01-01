@@ -5,7 +5,6 @@ import { ListenPlayer } from './ListenPlayer'
 
 const links = [
   { to: '/', label: 'Home', end: true },
-  { to: '/projects', label: 'Projects' },
   { to: '/about', label: 'About' },
   { to: '/contact', label: 'Contact' },
 ]

@@ -457,7 +457,7 @@ export const projects: Project[] = [
         ],
       },
     ],
-    relatedProjects: [],
+    relatedProjects: ['lm3915-based-5-led-audio-vu-meter'],
   },
   {
     id: 'pwm-solar-charge-controller',
@@ -465,18 +465,155 @@ export const projects: Project[] = [
     number: '03',
     title: 'PWM Solar Charge Controller',
     category: 'Power Electronics / Electronics',
-    interestCategory: 'Embedded/IoT',
-    shortDescription: 'A PWM-based controller concept focused on power regulation and reliable switching.',
+    interestCategory: 'Miscellaneous',
+    shortDescription: 'An analogue 12V solar charge controller exploring voltage regulation, high-current switching, and battery protection without a microcontroller.',
     overview:
-      'A power-electronics design using op-amp-based regulation and a parallel MOSFET power stage, with thermal and protection considerations.',
+      'A 12V solar charge controller concept for a 100W solar panel and 12V, 80Ah battery, built around an LM358, parallel IRFZ44N MOSFETs, and an analogue voltage-control circuit.',
+    caseStudyHeading: 'Designing an Analog Solar Charge Controller – High-Current Power Management Without a Microcontroller',
     featured: true,
-    technologies: ['PWM', 'Op-amp regulation', 'MOSFETs', 'Power electronics'],
-    hardware: ['Parallel high-performance MOSFET power stage', 'LED status indicators', 'Thermal management', 'Circuit protection'],
-    problem: 'Develop a charge-controller design centered on regulating power and switching a load reliably.',
-    objective: 'Explore PWM regulation and a higher-current parallel MOSFET stage.',
-    implementation: 'The documented design uses op-amp-based voltage regulation, parallel MOSFETs, LED status monitoring, thermal management, and circuit protection. The stated capability is up to 30 A; independent testing at that current is not established.',
-    limitations: ['The stated 30 A capability is not presented as independently tested performance.'],
-    futureWork: ['Document protection implementation and verified load testing.'],
+    technologies: ['LM358', 'IRFZ44N MOSFETs', 'Analogue voltage control', 'Power electronics', 'Thermal management'],
+    hardware: ['LM358 dual op-amp', '2× IRFZ44N MOSFETs', '1N4733A Zener diode', 'MBR10100 Schottky diode', '10kΩ potentiometer', 'Heatsinks', 'Fuse and status LEDs'],
+    caseStudy: [
+      {
+        title: '1. The Idea Behind the Project',
+        paragraphs: [
+          'A solar panel cannot simply be connected to a battery and left unattended. Battery charging requires voltage regulation and appropriate protection to prevent overcharging and unwanted reverse current.',
+          'Although ready-made solar charge controllers are readily available, I wanted to understand and build the power-management circuit myself rather than depend entirely on a commercial module.',
+          'My objective was to develop a microcontroller-free, analogue solar charge controller for a 100W solar panel and a 12V, 80Ah battery. I wanted to explore how operational amplifiers, voltage references, MOSFETs and protection components could work together to regulate a practical solar charging system.',
+          'The project also gave me an opportunity to experiment with higher-current power switching and thermal management.',
+        ],
+      },
+      {
+        title: '2. How the Circuit Works',
+        paragraphs: ['The controller uses an analogue voltage-sensing and switching arrangement.'],
+        subsections: [
+          {
+            title: 'Voltage Sensing and Reference',
+            paragraphs: [
+              'A 5.1V Zener diode (1N4733A) provides the reference voltage for the sensing circuit. A 10kΩ multi-turn potentiometer is used to adjust the battery-voltage sensing threshold.',
+            ],
+          },
+          {
+            title: 'Comparator-Based Control',
+            paragraphs: [
+              'An LM358 operational amplifier is used as the voltage-comparison stage. It compares the sensed battery voltage against the reference level.',
+              'A 1MΩ feedback resistor introduces hysteresis into the switching behaviour. This helps prevent rapid switching when the battery voltage is close to the selected threshold.',
+            ],
+          },
+          {
+            title: 'MOSFET Switching Stage',
+            paragraphs: [
+              'The power stage uses two IRFZ44N N-channel MOSFETs connected in parallel.',
+              'These MOSFETs form the switching section responsible for controlling the charging path. Individual 100Ω gate resistors are included in the design.',
+            ],
+          },
+          {
+            title: 'Visual Status Indication',
+            paragraphs: ['Two LEDs provide a simple indication of the controller’s operating state:'],
+            items: [
+              '**Green LED:** charging indication.',
+              '**Red LED:** charging cut-off indication.',
+            ],
+          },
+          {
+            title: 'LED Current Limiting',
+            paragraphs: ['The LEDs use 1kΩ current-limiting resistors.'],
+          },
+        ],
+      },
+      {
+        title: '3. Hardware Design and Component Selection',
+        paragraphs: [
+          'Component selection was an important part of the project, particularly because the circuit involved power switching and heat dissipation.',
+        ],
+        subsections: [
+          {
+            title: 'Why IRFZ44N MOSFETs?',
+            paragraphs: [
+              'I selected IRFZ44N MOSFETs instead of the commonly used IRF540 for the switching stage.',
+              'The IRFZ44N has a lower specified on-state resistance under suitable gate-drive conditions, which can help reduce conduction losses. Using two MOSFETs in parallel was an attempt to distribute the current load across the switching devices.',
+              'Individual gate resistors were included as part of the gate-drive arrangement.',
+            ],
+          },
+          {
+            title: 'Why an MBR10100 Schottky Diode?',
+            paragraphs: [
+              'An MBR10100 Schottky diode was included for reverse-current blocking.',
+              'Schottky diodes generally have a lower forward-voltage drop than conventional silicon rectifier diodes, making them useful in applications where reducing power loss is important.',
+              'The diode was mounted on a heatsink to help manage the heat generated during operation.',
+            ],
+          },
+          {
+            title: 'Supporting Components',
+            paragraphs: [
+              'A 470µF, 35V capacitor was included for supply filtering, while a 10A fuse provided basic overcurrent protection for the corresponding circuit path.',
+              'The voltage reference, potentiometer and hysteresis resistor together form the analogue control section.',
+            ],
+          },
+        ],
+      },
+      {
+        title: '4. Main Components',
+        table: {
+          headers: ['Component', 'Purpose'],
+          rows: [
+            { label: 'LM358 Dual Op-Amp', value: 'Analogue voltage comparison' },
+            { label: '2× IRFZ44N MOSFETs', value: 'Parallel power-switching stage' },
+            { label: '100Ω Gate Resistors', value: 'Gate-drive resistor arrangement' },
+            { label: '5.1V Zener Diode (1N4733A)', value: 'Voltage reference' },
+            { label: '10kΩ Multi-Turn Potentiometer', value: 'Threshold adjustment' },
+            { label: '1MΩ Resistor', value: 'Switching hysteresis' },
+            { label: 'MBR10100 Schottky Diode', value: 'Reverse-current blocking' },
+            { label: '470µF, 35V Capacitor', value: 'Supply filtering' },
+            { label: '10A Fuse', value: 'Overcurrent protection' },
+            { label: 'Green and Red LEDs', value: 'Operating-state indication' },
+          ],
+        },
+      },
+      {
+        title: '5. Thermal Management and Calibration',
+        paragraphs: [
+          'Thermal management was an important consideration while developing the switching stage.',
+          'The IRFZ44N MOSFETs and MBR10100 Schottky diode were mounted on heatsinks to help dissipate the heat produced during operation.',
+          'I also used a multimeter while adjusting the 10kΩ multi-turn potentiometer to set the voltage cut-off threshold.',
+          'This part of the project helped me understand that designing a power circuit is not only about selecting components with suitable electrical ratings. Their operating conditions, heat dissipation and protection arrangements are equally important.',
+        ],
+      },
+      {
+        title: '6. What I Learned',
+        paragraphs: ['This project gave me practical experience with several important power-electronics concepts:'],
+        items: [
+          'Analogue voltage sensing and comparator-based control.',
+          'Zener-diode voltage references.',
+          'Hysteresis and switching stability.',
+          'Parallel MOSFET power stages.',
+          'Reverse-current protection using Schottky diodes.',
+          'Thermal considerations in power electronics.',
+          'Voltage calibration using a multimeter.',
+        ],
+        afterItems: [
+          'One of the biggest takeaways was understanding how component selection affects the overall behaviour of a power circuit. A MOSFET’s on-state resistance, a diode’s forward-voltage drop and the quality of thermal management can all influence power losses and reliability.',
+        ],
+      },
+      {
+        title: '7. Future Development',
+        items: [
+          'Design a custom PCB with appropriately sized copper traces for the intended current.',
+          'Improve the gate-drive arrangement and current distribution across parallel MOSFETs.',
+          'Add a dedicated low-voltage disconnect (LVD) stage to protect the battery from excessive discharge.',
+          'Integrate voltage and current monitoring for live system measurements.',
+          'Improve the protection and thermal-monitoring arrangements.',
+        ],
+      },
+      {
+        title: 'Final Thoughts',
+        paragraphs: [
+          'Building a solar charge controller using analogue circuitry was a valuable learning experience in power electronics.',
+          'Instead of writing firmware or relying on a prebuilt controller, I explored how an LM358, a Zener reference, feedback and MOSFET switching could form the basis of a battery-management circuit.',
+          'The project strengthened my understanding of analogue control, power switching and thermal design, while giving me a foundation for developing more capable solar power-management systems in the future.',
+        ],
+      },
+    ],
   },
   {
     id: 'khet-mitra',
@@ -846,34 +983,533 @@ export const projects: Project[] = [
     title: 'Vehicle Tracking & Accident Alert System',
     category: 'Embedded Systems / IoT',
     interestCategory: 'Embedded/IoT',
-    shortDescription: 'A vehicle monitoring concept combining location, communication, and motion sensing.',
+    shortDescription: 'A personal embedded systems project evolving from an Arduino-based GPS tracking prototype in 2021 to an ESP32 and 4G-enabled vehicle monitoring and rider safety concept in 2022.',
     overview:
-      'A system concept for vehicle tracking and accident alerts, built around GPS, GSM, and accelerometer-based crash detection.',
+      'A personal embedded systems project evolving from an Arduino-based GPS tracking prototype in 2021 to an ESP32 and 4G-enabled vehicle monitoring and rider safety concept in 2022.',
+    caseStudyHeading: 'Vehicle Tracking & Accident Alert System – An Early Experiment in Smart Vehicle Safety',
     featured: false,
-    technologies: ['GPS', 'GSM', 'Accelerometer', 'Embedded systems'],
-    hardware: ['GPS module', 'GSM module', 'Accelerometer', 'Protective enclosure'],
-    problem: 'Combine position reporting with motion sensing for a vehicle monitoring and alert concept.',
-    objective: 'Explore location and communication modules alongside accelerometer-based crash detection.',
-    implementation: 'The proposed system combines GPS and GSM modules with accelerometer-based crash detection in a protective enclosure.',
-    limitations: ['No detection accuracy, alert response time, or real-world testing is claimed.'],
+    year: '2021–2022',
+    technologies: ['Arduino', 'ESP32', 'GPS', 'GSM / 4G', 'Cloud connectivity', 'Embedded C/C++'],
+    hardware: ['NEO-6M GPS module', 'SIM800L GSM module', 'SIMCom A7630C 4G module', 'SD card storage', 'Helmet-integrated microphone', 'SOS trigger button'],
+    software: ['Arduino development platform', 'ESP32 development', 'GPS location acquisition', 'Cloud data logging'],
+    caseStudy: [
+      {
+        title: '1. The Idea Behind the Project',
+        paragraphs: [
+          'This was one of my earliest embedded systems projects, which I started back in 2021 when I was in Class 11. At that time, I was becoming increasingly interested in electronics, microcontrollers, wireless communication, and how embedded systems could be used to solve practical real-world problems.',
+          'The idea behind this project came from something quite common in India: two-wheelers are widely used for everyday transportation, but affordable vehicle monitoring, anti-theft mechanisms, and emergency safety solutions are not always readily available.',
+          'I wanted to experiment with a system that could do more than simply display a vehicle’s location on a map.',
+          'My initial concept was to develop an integrated vehicle tracking and safety system that could monitor a vehicle remotely, provide certain vehicle-management capabilities, detect possible accident situations, and assist the rider during emergencies.',
+          'As I learned more about embedded systems, the project gradually evolved into something considerably more ambitious.',
+          'I developed two major versions of the system:',
+        ],
+        items: [
+          '**Version 1 (2021):** An Arduino-based prototype using GPS and GSM communication.',
+          '**Version 2 (2022):** An upgraded ESP32-based architecture with 4G connectivity and cloud-based data logging.',
+        ],
+        afterItems: [
+          'Both versions represented different stages of experimentation and learning, with Version 2 introducing a more advanced hardware and communication architecture.',
+        ],
+      },
+      {
+        title: '2. Vehicle Tracking and Remote Monitoring',
+        paragraphs: [
+          'The primary functionality of the system was GPS-based vehicle tracking.',
+          'I wanted to collect the vehicle’s geographical location and transmit the information through a cellular network so that it could be monitored remotely using a mobile phone.',
+          'However, I did not want to restrict the project to basic location tracking.',
+          'I also explored several additional vehicle-monitoring and remote-management concepts, including:',
+        ],
+        items: [
+          'Live GPS-based vehicle location monitoring.',
+          'Remote vehicle status monitoring.',
+          'Phone-based remote vehicle ON/OFF control.',
+          'Configurable vehicle speed-limit concepts.',
+          'Geofencing and geographical boundary monitoring.',
+          'Remote vehicle-management functionality.',
+        ],
+        afterItems: [
+          'One of the interesting features I experimented with was geofencing.',
+          'The idea was to define a geographical boundary around a particular area and monitor whether the vehicle moved outside that predefined region. I also explored the possibility of restricting vehicle operation when it crossed a defined boundary.',
+          'However, geofencing was not as reliable as I initially expected during early testing. GPS positioning variations and practical implementation limitations meant that the functionality required further refinement.',
+          'Nevertheless, experimenting with these features helped me understand how GPS data, cellular connectivity, and embedded control systems could work together in a connected vehicle application.',
+        ],
+      },
+      {
+        title: '3. Hardware Evolution: V1 (2021) to V2 (2022)',
+        paragraphs: [
+          'As my understanding of embedded systems improved, I decided to redesign the hardware architecture rather than simply continue extending the original prototype.',
+          'The project therefore went through two major hardware iterations.',
+        ],
+        subsections: [
+          {
+            title: 'Version 1 – Arduino, GPS and GSM (2021)',
+            paragraphs: [
+              'The first version was developed using an Arduino-based architecture.',
+              'For location acquisition, I experimented with the NEO-6M GPS module, while cellular communication was handled using the SIM800L GSM module.',
+              'The initial hardware configuration included:',
+            ],
+            items: [
+              'Arduino-based microcontroller architecture.',
+              'NEO-6M GPS module for geographical positioning.',
+              'SIM800L GSM module for cellular communication.',
+              'Basic vehicle tracking and monitoring functionality.',
+              'SMS and call-based communication concepts.',
+            ],
+            afterItems: [
+              'This version was primarily an experimental starting point. It helped me understand GPS positioning, serial communication between modules, GSM connectivity, and the challenges involved in integrating multiple hardware components into a single embedded system.',
+            ],
+          },
+          {
+            title: 'Version 2 – ESP32 and 4G Connectivity (2022)',
+            paragraphs: [
+              'In the second version, I moved towards a more capable hardware architecture based on the ESP32 microcontroller.',
+              'One of the biggest upgrades was replacing the earlier SIM800L communication approach with the SIMCom A7630C 4G module.',
+              'This allowed me to explore a more advanced cellular communication architecture and extend the original vehicle-tracking concept towards connected vehicle monitoring.',
+              'I also incorporated additional functionality and hardware, including:',
+            ],
+            items: [
+              'ESP32 as the primary microcontroller.',
+              'SIMCom A7630C for 4G cellular connectivity.',
+              'Cloud-based data logging for remote data access.',
+              'SD card storage for local data and event records.',
+              'Improved hardware architecture for vehicle monitoring and communication.',
+            ],
+            afterItems: [
+              'The transition from Arduino and basic GSM connectivity to ESP32 and 4G was one of the most significant developments in this project.',
+              'It also gave me practical exposure to working with more advanced microcontrollers and cellular communication technologies.',
+            ],
+          },
+        ],
+      },
+      {
+        title: '4. Fall Detection and Automatic Engine Cut-Off',
+        paragraphs: [
+          'Another important concept I explored was accident-related vehicle safety.',
+          'In a two-wheeler accident, the vehicle may remain operational even after falling. Depending on the situation, this could create additional risks for the rider.',
+          'I wanted to experiment with a safety mechanism that could identify a possible fall-related event and initiate an automatic engine cut-off.',
+          'The intended functionality included:',
+        ],
+        items: [
+          'Identifying a possible vehicle fall or crash-related event.',
+          'Initiating a vehicle safety response.',
+          'Shutting down the engine under defined safety conditions.',
+          'Preventing unintended vehicle operation until an appropriate reset or inspection.',
+        ],
+        afterItems: [
+          'The objective was to introduce an additional layer of safety that could respond to abnormal vehicle conditions without depending entirely on manual intervention.',
+          'This was an experimental concept within the project, and additional sensor validation, vehicle-specific integration, and safety testing would be necessary before considering it suitable for actual road use.',
+        ],
+      },
+      {
+        title: '5. SOS Emergency Alert and Voice Recording',
+        paragraphs: [
+          'I also wanted the system to provide assistance during situations where a rider might need immediate help.',
+          'For this purpose, I explored a dedicated SOS emergency mechanism.',
+          'The concept involved a discreet physical button that could initiate predefined emergency actions when pressed.',
+          'The intended functionality included:',
+        ],
+        items: [
+          'Calling pre-saved emergency contacts.',
+          'Initiating an emergency communication sequence.',
+          'Starting local voice recording.',
+          'Preserving an audio record of the incident for potential evidence.',
+        ],
+        afterItems: [
+          'The SOS functionality was not limited to road accidents. I also considered situations such as attempted vehicle theft, harassment, and road aggression.',
+          'The idea was to give the rider an additional way to request assistance and document an incident without depending entirely on a smartphone.',
+          'Voice recording was included as an experimental part of the system to explore how an onboard device could preserve relevant audio information during an emergency.',
+        ],
+      },
+      {
+        title: '6. Automated Emergency Calling and Helmet Communication',
+        paragraphs: [
+          'One of the more ambitious ideas behind this project was automated emergency communication following a possible accident.',
+          'The system was designed to explore automatically initiating calls to predefined emergency contacts, ambulance services, or nearby hospitals through the cellular network.',
+          'Ideally, the system would also provide the available GPS location information so that responders could identify the approximate accident location.',
+          'However, during early experimentation, automated GPS location transmission was not consistently reliable.',
+          'I therefore explored an alternative communication approach involving a microphone integrated inside the rider’s helmet.',
+          'The idea was that if the rider remained conscious after an accident, they could communicate directly with the emergency responder through the cellular connection and verbally explain their condition and exact location.',
+          'This was an interesting part of the project because it introduced a human communication element into what was otherwise primarily an automated embedded system.',
+          'Instead of depending entirely on automatic location transmission, the system could potentially provide another way for the rider to communicate during an emergency.',
+        ],
+      },
+      {
+        title: '7. Wearable Rider Protection Concept',
+        paragraphs: [
+          'Alongside the electronic vehicle-monitoring system, I also explored a separate wearable rider-protection concept.',
+          'The idea was inspired by advanced motorcycle safety technologies, particularly the airbag protection concepts found in premium touring motorcycles such as the Honda Gold Wing.',
+          'I wanted to experiment with an additional protective arrangement for the rider’s upper body that could complement conventional safety equipment.',
+          'The concept focused on:',
+        ],
+        items: [
+          'Additional upper-body impact protection.',
+          'A wearable protective arrangement.',
+          'Complementing conventional helmet-based protection.',
+          'Exploring ways to reduce potential physical injuries during accidents.',
+        ],
+        afterItems: [
+          'The intention was to explore another layer of rider protection rather than relying entirely on the vehicle-mounted electronics system.',
+          'This remained an experimental design concept and was not developed or certified as a commercially deployable protective product.',
+        ],
+      },
+      {
+        title: '8. Development Challenges and Practical Learning',
+        paragraphs: [
+          'Since this was one of my earliest embedded systems projects, a considerable part of the development involved experimentation, troubleshooting, and understanding the limitations of real-world hardware.',
+          'Some of the major technical areas I explored included:',
+        ],
+        items: [
+          'Integrating GPS and cellular communication modules.',
+          'Working with Arduino and ESP32 microcontrollers.',
+          'Transitioning from GSM to 4G communication.',
+          'Implementing remote vehicle monitoring concepts.',
+          'Experimenting with geofencing and geographical boundary monitoring.',
+          'Exploring accident-related detection and safety mechanisms.',
+          'Integrating emergency communication functionality.',
+          'Working with cloud connectivity and local SD-card logging.',
+          'Understanding the challenges of combining electronics with mechanical vehicle systems.',
+        ],
+        afterItems: [
+          'Not every feature worked exactly as I had initially imagined.',
+          'For example, geofencing was not consistently reliable, and automated emergency location sharing also had practical limitations during early experimentation.',
+          'These challenges were important learning experiences because they helped me understand the difference between developing a prototype and creating a dependable real-world product.',
+          'A system may demonstrate a particular functionality under controlled conditions, but making it reliable across different environments and operating conditions requires considerably more testing and engineering.',
+          'This project helped me understand that aspect of embedded systems development at a relatively early stage.',
+        ],
+      },
+      {
+        title: '9. Future Development and Possible Improvements',
+        paragraphs: ['Although I explored several functionalities across both versions, there were still multiple areas that could be improved with further development. Some of the improvements I would consider in a future iteration include:'],
+        items: [
+          'Improved Accident Detection',
+          'Reliable GPS and Location Sharing',
+          'Geofencing Improvements',
+          'Improved Emergency Communication',
+          'Hardware Integration',
+          'Power Management',
+          'Real-World Safety Validation',
+        ],
+        afterItems: [
+          'These are possible future development directions rather than features of a publicly released final product.',
+        ],
+      },
+      {
+        title: '10. Project Status and Publication',
+        paragraphs: [
+          'The Vehicle Tracking & Accident Alert System was developed across two major versions between 2021 and 2022 as part of my personal embedded systems experimentation.',
+          'I worked on different hardware configurations and explored multiple functionalities, gradually expanding the original GPS tracking concept into a broader vehicle monitoring and rider safety system.',
+          'However, this project has never been publicly published or open-sourced.',
+          'The complete implementation, internal architecture, and certain Version 2 design details remain private.',
+          'This article is intended to provide a high-level overview of the project’s concept, hardware evolution, development process, and engineering learnings without publishing the complete technical implementation.',
+          'I have deliberately kept the detailed implementation and certain architectural information private, so this page should be considered a project overview rather than a complete technical release.',
+        ],
+      },
+      {
+        title: 'Final Thoughts',
+        paragraphs: [
+          'Looking back, this project represents an important stage in my early journey into electronics and embedded systems.',
+          'What started as a basic vehicle-tracking idea during Class 11 gradually evolved into a much broader exploration of GPS tracking, remote vehicle monitoring, cellular communication, emergency alerts, accident-related safety mechanisms, and rider protection.',
+          'Moving from an Arduino-based architecture in 2021 to an ESP32 and 4G-based architecture in 2022 gave me valuable practical experience with microcontrollers, GPS modules, GSM communication, cloud connectivity, and embedded hardware integration.',
+          'More importantly, this project taught me that engineering is not just about developing features or making a prototype work. Reliability, safety, testing, and real-world limitations are equally important parts of the development process.',
+          'Although several concepts required further improvement, experimenting with these ideas from scratch during my school years made this one of my most memorable early engineering projects.',
+          'A project that started with the simple idea of tracking a vehicle eventually became an exploration of how embedded electronics could contribute to smarter vehicle monitoring and rider safety.',
+        ],
+      },
+      {
+        title: '🔧 SYSTEM COMPONENTS',
+        columns: [
+          {
+            title: '⚙️ HARDWARE',
+            items: [
+              'Arduino Microcontroller (Version 1 – 2021)',
+              'ESP32 Microcontroller (Version 2 – 2022)',
+              'NEO-6M GPS Module',
+              'SIM800L GSM Module (Version 1)',
+              'SIMCom A7630C 4G Module (Version 2)',
+              'SD Card Module for Local Data and Event Logging',
+              'Helmet-Integrated Microphone',
+              'Dedicated SOS Trigger Button',
+              'Wearable Protective Armor Prototype',
+              'Vehicle Monitoring and Control Interface Components',
+            ],
+          },
+          {
+            title: '💻 SOFTWARE & TECHNOLOGIES',
+            items: [
+              'Embedded C / C++',
+              'Arduino Development Platform',
+              'ESP32 Development',
+              'GPS-Based Location Acquisition',
+              'GSM Cellular Communication',
+              '4G LTE Communication',
+              'SIMCom A7630C Integration',
+              'Remote Vehicle Monitoring',
+              'Cloud Connectivity and Data Logging',
+              'SD Card-Based Local Data Storage',
+              'Geofencing and Location-Based Monitoring',
+              'Accident and Fall Detection Concepts',
+              'Emergency Calling and SOS Communication',
+              'Embedded Hardware Integration',
+            ],
+          },
+        ],
+      },
+      {
+        title: '📌 PROJECT INFORMATION',
+        items: [
+          'Project Name: Vehicle Tracking & Accident Alert System',
+          'Development Timeline: 2021–2022',
+          'Version 1: Arduino + NEO-6M GPS + SIM800L GSM',
+          'Version 2: ESP32 + SIMCom A7630C 4G',
+          'Project Type: Personal Embedded Systems & R&D Project',
+          'Development Stage: Experimental Prototypes',
+          'Publication Status: Privately Developed; Never Publicly Released',
+          'Source Code: Not Publicly Available',
+          'Documentation: High-Level Project Overview Only',
+        ],
+      },
+    ],
   },
   {
     id: 'land-mine-detecting-robot',
     slug: 'land-mine-detecting-robot-v1-v2',
     number: '06',
-    title: 'Land Mine Detecting Robot V1 & V2',
+    title: 'Landmine Detection Robot (V1 & V2)',
     category: 'Robotics / Mechatronics',
     interestCategory: 'Miscellaneous',
-    shortDescription: 'An iterative mobile-robot project exploring metallic detection and navigation.',
+    shortDescription: 'A school-era robotics project exploring remote reconnaissance, visual documentation, and hazard marking.',
     overview:
-      'A robotics project spanning two versions of a mobile platform, focused on metallic detection, mobility, and navigation.',
+      'A school-era robotics project developed to explore how remotely operated robotic platforms could assist in identifying, documenting, and marking potentially hazardous areas while reducing the need for direct human exposure.',
+    caseStudyHeading: 'Landmine Detection Robot (V1 & V2) – Remote Reconnaissance & Hazard Marking',
     featured: true,
-    technologies: ['Robotics', 'Metallic detection', 'Mechatronics', 'Navigation'],
-    hardware: ['Mechatronic chassis', 'Metallic detection sensors'],
-    problem: 'Explore mobile robotics around metallic detection and navigation.',
-    objective: 'Build an evolving robot platform and investigate its sensing and mobility.',
-    implementation: 'V1 and V2 are iterations of the mobile platform. The résumé documents V2 development focused on improved mobility, metallic detection, and autonomous terrain navigation.',
-    futureWork: ['Add detailed version notes, evaluation evidence, and prototype photographs.'],
+    technologies: ['Arduino Uno', 'Embedded C/C++', 'Robotics', 'FPV', 'GPS', 'Remote control', 'Mechatronics'],
+    hardware: ['Arduino Uno', 'FlySky CT6B', 'FPV camera', 'GPS module', 'DC motors and wheels', 'Wooden base (V1)', 'Metal chassis (V2)'],
+    software: ['Arduino IDE', 'Embedded C/C++', 'Hardware prototyping and testing'],
+    caseStudy: [
+      {
+        title: '1. The Idea Behind the Project',
+        paragraphs: [
+          'The inspiration for this project came from my interest in improving the safety of soldiers and security personnel operating in high-risk environments.',
+          'Following the 2019 Pulwama attack, I started researching the different security challenges faced by Indian security personnel, including asymmetric threats, buried landmines, and other explosive hazards.',
+          'During this research, I became particularly interested in the difficulties involved in identifying and inspecting potentially mined areas. I realised that sending personnel into a suspected minefield for initial inspection could expose them to unnecessary risks.',
+          'This led me to explore a robotics-based approach.',
+          'I started developing a remotely operated robotic rover that could assist in identifying potential hazards, documenting their locations, and providing visual information to an operator stationed at a safer distance.',
+          'The broader objective was to explore how such a platform could support Explosive Ordnance Disposal (EOD) and Bomb Disposal Squad personnel during preliminary reconnaissance.',
+          'I developed the first version of this project during 2019–2020, gradually improving the platform through multiple prototypes.',
+        ],
+      },
+      {
+        title: '2. Version 1 – Initial Robotic Rover',
+        paragraphs: [
+          'The first version was built around a basic rover platform featuring remote operation, visual monitoring, and a custom-designed mine-detection subsystem.',
+          'I used an Arduino Uno as the primary microcontroller and developed the initial mechanical structure using a wooden base.',
+          'The main objective of V1 was to establish the basic concept and understand how different hardware components could be integrated into a remotely operated robotic system.',
+          'Some of its major features included:',
+        ],
+        items: [
+          '**Custom Mine Detection:** I designed my own mine-detection subsystem to explore the identification of buried metallic hazards. The detailed design and implementation remain private.',
+          '**Paint-Marking Mechanism:** The rover incorporated a paint-based marking concept intended to leave a visible reference at a location of interest. Paint was preferred over water or other liquids because it could provide a more persistent visual marker under outdoor conditions.',
+          '**GPS-Based Location Recording:** The system incorporated GPS-based location documentation to record areas of interest and provide location information to the operator.',
+          '**Live FPV Monitoring:** An FPV camera provided live visual feedback, allowing the operator to observe the rover’s surroundings remotely.',
+          '**Long-Range Remote Control:** The rover used a FlySky CT6B transmitter and receiver system, with an intended operating range of approximately 1.5–2 km under suitable conditions.',
+        ],
+        afterItems: [
+          'The initial prototype helped me understand the fundamentals of robotic movement, wireless communication, microcontroller programming, sensor integration, and hardware interfacing.',
+        ],
+      },
+      {
+        title: '3. Version 2 – Metal Chassis, Improved Detection & 360° Observation',
+        paragraphs: [
+          'Building on the first version, I developed a second prototype with improvements in mechanical construction, visual monitoring, and overall system design.',
+          'The primary objective of V2 was to address the limitations observed during the development of V1 and make the platform more refined.',
+          'Some of the major improvements included:',
+        ],
+        items: [
+          '**Metal Chassis Upgrade:** Replaced the original wooden base with a sturdier metal chassis to improve structural strength and suitability for outdoor experimentation.',
+          '**Improved Detection System:** Worked on improving the performance of the custom-designed mine-detection subsystem based on observations from the first prototype.',
+          '**Enhanced Camera Setup:** Upgraded the visual monitoring system to provide clearer environmental feedback.',
+          '**360° Environmental Observation:** Introduced a 360-degree visual capture capability to document the surroundings and provide additional environmental context for later reference.',
+          '**Additional Experimental Features:** Incorporated several additional custom-developed features for specific project requirements. Their implementation details are intentionally kept private.',
+        ],
+        afterItems: [
+          'One of the interesting additions in V2 was the 360-degree environmental observation capability.',
+          'The idea was to capture surrounding landmarks and visual references that could help with later identification of a recorded location, particularly when physical markings or GPS information alone were insufficient.',
+          'V2 represented a significant improvement over the initial prototype, with a stronger mechanical structure and more refined observation capabilities.',
+        ],
+      },
+      {
+        title: '4. Hardware Design & Atal Tinkering Lab (ATL) Support',
+        paragraphs: [
+          'The project involved integrating multiple electronic and mechanical components into a single remotely operated robotic platform.',
+          'The main hardware components included:',
+        ],
+        table: {
+          headers: ['Component', 'Application'],
+          rows: [
+            { label: 'Arduino Uno', value: 'Primary microcontroller' },
+            { label: 'Custom-Designed Mine Detector', value: 'Proprietary detection subsystem' },
+            { label: 'FlySky CT6B', value: 'RF remote-control system' },
+            { label: 'FPV Camera', value: 'Live visual monitoring' },
+            { label: 'GPS Module', value: 'Location-based recording' },
+            { label: '300 RPM DC Motors', value: 'Rover movement' },
+            { label: 'Wheels', value: 'Robotic mobility' },
+            { label: 'Paint-Marking Mechanism', value: 'Visual location marking concept' },
+            { label: '360° Capture Setup', value: 'Environmental documentation in V2' },
+            { label: 'Rechargeable Battery Pack', value: 'Power supply' },
+            { label: 'Battery Management System (BMS)', value: 'Battery protection and management' },
+            { label: 'Wooden Base', value: 'V1 mechanical platform' },
+            { label: 'Metal Chassis', value: 'V2 mechanical platform' },
+          ],
+        },
+        subsections: [
+          {
+            title: 'Software & Development Tools',
+            items: [
+              '**Arduino IDE:** Used for microcontroller programming.',
+              '**Embedded C/C++:** Used for Arduino-based development.',
+              '**Hardware Integration:** Interfacing and integration of electronic and mechanical components.',
+              '**Prototyping & Testing:** Iterative experimentation and improvements across both versions.',
+            ],
+          },
+          {
+            title: 'Atal Tinkering Lab (ATL) Support',
+            paragraphs: [
+              'A significant part of making this project possible during my school years was the support of my school’s Atal Tinkering Lab (ATL).',
+              'The ATL provided most of the core electronics, hardware components, and prototyping resources required to develop and experiment with both versions.',
+              'It gave me the opportunity to move beyond theoretical learning and work directly with physical hardware, electronics, and engineering prototypes.',
+            ],
+          },
+        ],
+      },
+      {
+        title: '5. My Role & Engineering Contributions',
+        paragraphs: [
+          'This was a hands-on project where I worked across multiple engineering disciplines.',
+          'My contributions included:',
+        ],
+        items: [
+          'Conceptualising the robotic platform and its intended application.',
+          'Developing the initial rover platform using a wooden chassis.',
+          'Improving the mechanical structure with a metal-base construction in V2.',
+          'Working on the Arduino Uno-based control system.',
+          'Integrating the FlySky remote-control system.',
+          'Integrating the FPV camera and visual monitoring setup.',
+          'Designing the custom mine-detection subsystem.',
+          'Working on GPS-based location documentation.',
+          'Developing the paint-marking concept.',
+          'Experimenting with 360-degree environmental observation.',
+          'Integrating motors, wheels, batteries, and electronic components.',
+          'Identifying limitations in the initial prototype and implementing improvements in the subsequent version.',
+        ],
+        afterItems: [
+          'Working on this project gave me practical exposure to robotics, embedded electronics, mechanical design, wireless communication, and complete hardware-system integration.',
+        ],
+      },
+      {
+        title: '6. Recognition & Achievements',
+        paragraphs: [
+          'I presented this project at multiple school-level competitions and eventually participated in the Inter-State Science and Tinkering Competition organized by IIT Kanpur in 2020.',
+          'The project secured first place at the state level, making it one of the most meaningful achievements of my early engineering journey.',
+          'This recognition was particularly special because the project was developed during Class 9 and Class 10, when I was still exploring electronics and robotics through hands-on experimentation.',
+          'It further encouraged my interest in engineering, innovation, and building practical hardware solutions.',
+        ],
+      },
+      {
+        title: '7. Project Evolution – V1 vs V2',
+        paragraphs: [
+          'The project went through two major development stages, with each version introducing improvements based on the observations and limitations of the previous prototype.',
+        ],
+        table: {
+          headers: ['Parameter', 'Version 1', 'Version 2'],
+          rows: [
+            { label: 'Chassis', value: 'Wooden Base', thirdValue: 'Metal Chassis' },
+            { label: 'Controller', value: 'Arduino Uno', thirdValue: 'Arduino-Based System' },
+            { label: 'Detection', value: 'Custom-Designed Subsystem', thirdValue: 'Improved Custom Subsystem' },
+            { label: 'Camera', value: 'FPV Camera', thirdValue: 'Enhanced Camera Setup' },
+            { label: 'Location', value: 'GPS-Based Recording', thirdValue: 'Improved Location Documentation' },
+            { label: 'Marking', value: 'Paint-Based Concept', thirdValue: 'Paint-Based Concept' },
+            { label: 'Visual Observation', value: 'Standard Camera View', thirdValue: '360° Observation' },
+            { label: 'Development Focus', value: 'Initial Proof of Concept', thirdValue: 'Mechanical & System Improvements' },
+          ],
+        },
+      },
+      {
+        title: '8. Project Status & Future Scope',
+        paragraphs: [
+          'The project was developed through two major prototypes, V1 and V2, during my school years.',
+          'Although both versions explored the potential of remotely operated robotic platforms for hazardous-environment reconnaissance, the project remained an experimental school-level prototype rather than a certified or operational landmine-clearance system.',
+          'I have intentionally kept the detailed design of the custom mine detector and certain additional V2 features private rather than publishing the complete implementation.',
+          'Some of the broader areas I would explore in a more advanced version include:',
+        ],
+        items: [
+          'Improved remote environmental observation.',
+          'More reliable location and visual documentation.',
+          'Better mechanical durability and mobility.',
+          'Enhanced data recording and mapping capabilities.',
+          'Improved system reliability for hazardous-environment inspection.',
+        ],
+        afterItems: [
+          'Any real-world application in explosive hazard detection or disposal would require specialised validation, safety engineering, and certification.',
+        ],
+      },
+      {
+        title: 'Final Thoughts',
+        paragraphs: [
+          'The Landmine Detection Robot was one of my earliest experiences with building a complete robotic system from an idea.',
+          'Starting in Class 9 and Class 10, I explored everything from chassis development and motor control to wireless operation, camera integration, GPS-based documentation, and custom sensor design.',
+          'More importantly, this project taught me that robotics is not limited to programming a microcontroller or making motors move. It requires combining mechanical engineering, electronics, embedded programming, wireless communication, and system-level thinking.',
+          'Taking this project from an initial prototype to an improved second version and eventually securing first place at the state level in the IIT Kanpur competition remains one of the defining milestones of my early hardware journey.',
+        ],
+      },
+      {
+        title: '🔧 SYSTEM COMPONENTS',
+        columns: [
+          {
+            title: '⚙️ HARDWARE',
+            items: [
+              'Arduino Uno Microcontroller',
+              'Custom-Designed Mine Detector (Proprietary Design)',
+              'FlySky CT6B RF Transmitter & Receiver',
+              'Wireless FPV Camera System',
+              'GPS-Based Location Recording System',
+              '300 RPM DC Motors & Wheels',
+              'Paint-Marking Mechanism',
+              '360° Environmental Capture Setup (V2)',
+              'Rechargeable Battery Pack with BMS',
+              'Wooden Base (V1) → Metal Chassis (V2)',
+            ],
+          },
+          {
+            title: '💻 SOFTWARE & TOOLS',
+            items: [
+              'Arduino IDE',
+              'Embedded C/C++',
+              'Arduino-Based Hardware Control',
+              'Wireless RC Integration',
+              'Hardware Prototyping & Testing',
+              'School Atal Tinkering Lab (ATL) Resources',
+            ],
+          },
+        ],
+      },
+      {
+        title: '🏆 RECOGNITION',
+        items: [
+          'State-Level Winner – IIT Kanpur Inter-State Science and Tinkering Competition (2020).',
+          'Presented at multiple school-level competitions.',
+          'Developed across two major prototypes during Class 9–10.',
+        ],
+      },
+      {
+        title: '🚀 PROJECT STATUS',
+        items: [
+          'Two major versions developed: V1 and V2.',
+          'Custom mine-detector design remains proprietary.',
+          'Selected V2 features and implementation details remain private.',
+          'Complete implementation has not been publicly released.',
+        ],
+      },
+    ],
   },
   {
     id: 'raspberry-pi-embedded-development',
@@ -882,16 +1518,133 @@ export const projects: Project[] = [
     title: 'Raspberry Pi Embedded Development',
     category: 'Embedded Systems / Linux',
     interestCategory: 'Embedded/IoT',
-    shortDescription: 'Embedded development and experimentation using Raspberry Pi and Raspberry Pi OS.',
+    shortDescription: 'Exploring Raspberry Pi, Embedded Linux, sensor interfacing, and cloud-connected applications through school-level experimentation and academic Embedded Systems Lab projects.',
     overview:
-      'A practical learning track covering Raspberry Pi setup, Linux system management, and development-environment configuration.',
+      'Exploring Raspberry Pi, Embedded Linux, sensor interfacing, and cloud-connected applications through school-level experimentation and academic Embedded Systems Lab projects.',
+    caseStudyHeading: 'Raspberry Pi – Embedded Linux & IoT Exploration',
     featured: false,
-    technologies: ['Raspberry Pi', 'Raspberry Pi OS', 'Linux'],
-    hardware: ['Raspberry Pi'],
-    software: ['Raspberry Pi OS', 'Linux system management', 'Development environment setup'],
-    problem: 'Build familiarity with a Linux-based embedded development environment.',
-    objective: 'Experiment with Raspberry Pi, system management, and development setup.',
-    implementation: 'Configured and deployed Raspberry Pi OS as a desktop and hardware-development environment, including Linux system management, terminal operations, and environment setup.',
+    technologies: ['Raspberry Pi', 'Raspberry Pi OS', 'Embedded Linux', 'GPIO', 'ThingSpeak', 'Blynk IoT', 'RP2040'],
+    hardware: ['Raspberry Pi', 'Distance Sensor', 'Fire Sensor Module', 'IR Sensor Module', 'Raspberry Pi Pico (RP2040)'],
+    software: ['Raspberry Pi OS', 'Python / Embedded Scripting', 'ThingSpeak', 'Blynk IoT'],
+    caseStudy: [
+      {
+        title: '1. How I Got Started with Raspberry Pi',
+        paragraphs: [
+          'My hands-on journey with Raspberry Pi started during my school days, when I first installed and explored Raspberry Pi OS on a Raspberry Pi board.',
+          'That initial experience introduced me to the Raspberry Pi ecosystem, its Linux-based operating environment, and its applications in embedded computing.',
+          'Later, during my 5th-semester Embedded Systems Lab, I revisited the platform in a more structured way, strengthening my understanding of Linux system basics, GPIO interfacing, and sensor-based applications.',
+          'Alongside the Raspberry Pi single-board computer, I have also explored the Raspberry Pi ecosystem on the microcontroller side using the RP2040 in projects such as Apna Dost.',
+        ],
+      },
+      {
+        title: '2. Hands-On Mini Projects & Sensor Interfacing',
+        paragraphs: [
+          'Alongside learning the fundamentals, I worked on a few small sensor-based experiments using Raspberry Pi.',
+          'These experiments focused on reading sensor inputs and understanding how the Raspberry Pi could interact with external hardware.',
+          'Some of the experiments included:',
+        ],
+        items: [
+          '**Distance Measurement:** Interfaced a distance sensor with the Raspberry Pi to read distance-related measurements.',
+          '**Fire Detection:** Explored sensor-based fire detection using a fire sensor module connected to the Raspberry Pi.',
+          '**IR-Based Detection:** Worked with infrared sensors to explore proximity and object detection.',
+          '**Sensor Interfacing:** Experimented with connecting different sensor modules directly to the Raspberry Pi GPIO pins.',
+        ],
+      },
+      {
+        title: '3. Cloud Integration – ThingSpeak & Blynk',
+        paragraphs: [
+          'One of the interesting aspects of these experiments was exploring how sensor readings could be sent to cloud platforms for remote monitoring and visualisation.',
+          'I experimented with platforms such as ThingSpeak and Blynk IoT to understand cloud-connected sensor applications.',
+        ],
+        items: [
+          '**ThingSpeak:** Used for cloud-based sensor data logging and visualisation, including viewing readings through graphs.',
+          '**Blynk IoT:** Explored remote monitoring and displaying sensor states through the Blynk platform.',
+        ],
+        afterItems: [
+          'These experiments helped me understand the basic concept of collecting sensor data locally and making it available through online platforms.',
+        ],
+      },
+      {
+        title: '4. Platforms & Technologies',
+        paragraphs: ['The main hardware, software, and platforms explored during these experiments included:'],
+        table: {
+          headers: ['Component / Platform', 'Application'],
+          rows: [
+            { label: 'Raspberry Pi', value: 'Single-board computer for embedded development' },
+            { label: 'Raspberry Pi OS', value: 'Linux-based operating system' },
+            { label: 'Distance Sensor', value: 'Distance measurement experiments' },
+            { label: 'Fire Sensor', value: 'Fire detection experiments' },
+            { label: 'IR Sensor', value: 'Infrared-based detection' },
+            { label: 'ThingSpeak', value: 'Cloud data logging and visualisation' },
+            { label: 'Blynk IoT', value: 'Remote monitoring and IoT integration' },
+            { label: 'Raspberry Pi Pico (RP2040)', value: 'Microcontroller ecosystem exploration' },
+            { label: 'Python / Embedded Scripting', value: 'Embedded development and experimentation' },
+          ],
+        },
+      },
+      {
+        title: '5. Learning Outcomes',
+        paragraphs: [
+          'Working with Raspberry Pi across school-level experimentation and university laboratory coursework helped me develop a practical understanding of embedded computing.',
+          'Some of the key concepts I explored included:',
+        ],
+        items: [
+          'Installing and setting up Raspberry Pi OS.',
+          'Understanding the basics of a Linux-based embedded environment.',
+          'Interfacing external sensors with Raspberry Pi GPIO pins.',
+          'Reading sensor inputs and working with hardware modules.',
+          'Sending sensor readings to cloud platforms.',
+          'Exploring cloud-based data logging and visualisation.',
+          'Understanding the Raspberry Pi ecosystem, including both single-board computers and RP2040-based microcontrollers.',
+        ],
+        afterItems: [
+          'These experiences also helped me understand the difference between using a full Linux-based single-board computer and working with a lightweight microcontroller for embedded applications.',
+        ],
+      },
+      {
+        title: 'Final Thoughts',
+        paragraphs: [
+          'My Raspberry Pi journey started with installing Raspberry Pi OS during school days and gradually continued through sensor-based experiments in my 5th-semester Embedded Systems Lab.',
+          'Although these were foundational experiments rather than large-scale projects, they gave me practical exposure to Embedded Linux, GPIO interfacing, sensor integration, and cloud-connected applications.',
+          'Working with Raspberry Pi also helped me become more comfortable with Linux-based embedded platforms and understand how hardware, software, and cloud services can come together in small IoT applications.',
+          'This remains an area I would like to explore further through more advanced embedded Linux and IoT projects.',
+        ],
+      },
+      {
+        title: '🔧 SYSTEM COMPONENTS',
+        columns: [
+          {
+            title: '⚙️ HARDWARE',
+            items: [
+              'Raspberry Pi (Single-Board Computer)',
+              'Distance Sensor',
+              'Fire Sensor Module',
+              'IR Sensor Module',
+              'Raspberry Pi Pico (RP2040)',
+            ],
+          },
+          {
+            title: '💻 SOFTWARE & TOOLS',
+            items: [
+              'Raspberry Pi OS (Linux)',
+              'Python / Embedded Scripting',
+              'ThingSpeak (Cloud Data Logging & Visualisation)',
+              'Blynk IoT Platform',
+            ],
+          },
+        ],
+      },
+      {
+        title: '📂 PROJECT STATUS',
+        items: [
+          'Initial Raspberry Pi OS setup and exploration during school days.',
+          'Sensor-based experiments conducted during 5th-semester Embedded Systems Lab.',
+          'Explored distance measurement, fire detection, and IR-based detection.',
+          'Experimented with cloud data logging and monitoring using ThingSpeak and Blynk.',
+          'Raspberry Pi ecosystem also explored through RP2040-based projects.',
+        ],
+      },
+    ],
   },
   {
     id: 'drone-development',
@@ -900,73 +1653,64 @@ export const projects: Project[] = [
     title: 'Drone Development',
     category: 'Robotics / Flight Control',
     interestCategory: 'Miscellaneous',
-    shortDescription: 'Multirotor development and experimentation using a KK2 flight controller.',
+    shortDescription: 'A school-level group project assembled at our Atal Tinkering Lab, introducing me to quadcopter hardware and flight systems.',
     overview:
-      'Hands-on work with multirotor configuration, calibration, and stabilization using a KK2 flight controller.',
+      'A school-level group project built at our Atal Tinkering Lab (ATL), introducing me to quadcopter hardware and flight systems.',
+    caseStudyHeading: 'KK2-Based Quadcopter – My First Hands-On Experience with Drones',
     featured: false,
-    technologies: ['KK2 Flight Controller', 'Multirotor', 'Calibration'],
-    hardware: ['KK2 Flight Controller', 'Multirotor frame'],
-    problem: 'Explore the setup and configuration of a multirotor flight-control system.',
-    objective: 'Work with controller configuration, calibration, and stabilization.',
-    implementation: 'Built and configured a multirotor platform around the KK2 flight controller, including system calibration and hardware integration for stabilization.',
-    limitations: ['No flight performance specifications are available.'],
-  },
-  {
-    id: 'embedded-bioimpedance-spectroscopy',
-    slug: 'embedded-bioimpedance-spectroscopy',
-    number: '09',
-    title: 'Embedded Bioimpedance Spectroscopy',
-    category: 'Research / Embedded Systems',
-    interestCategory: 'Embedded/IoT',
-    shortDescription: 'An embedded impedance acquisition and host-side analysis workflow documented in an IIT Guwahati term report.',
-    overview:
-      'This term-report project connects embedded impedance acquisition with host-side analysis for exploring segmental bioimpedance and body-composition models. It combines embedded firmware, SPI interfacing, serial telemetry, data logging, and Python analysis.',
-    featured: true,
-    technologies: ['nRF52840', 'AD5940', 'ADG2128', 'SPI', 'Python', 'Serial telemetry', 'Bioimpedance'],
-    hardware: ['nRF52840 DK', 'EVAL-AD5940BIOZ shield', 'AD5940', 'ADG2128 architecture'],
-    software: ['Embedded acquisition firmware', 'Python analysis engine', 'Rolling CSV logger', 'Device-tree overlay'],
-    problem: 'Connect an embedded bioimpedance acquisition path to a host workflow for data logging and exploratory analysis.',
-    objective: 'Explore segmental bioimpedance acquisition and body-composition models through an embedded-to-host workflow.',
-    contribution: 'Developed and documented the embedded acquisition, SPI interfacing, and Python analysis workflow in the supplied IIT Guwahati term report.',
-    implementation:
-      'The active firmware configures 50 kHz excitation and AD5940 DFT acquisition. It uses SPI with manual GPIO chip-select handling and serial telemetry. Repository documentation includes ADG2128 segment mappings and a device-tree overlay. The Python workflow processes serial readings, performs Cole-circle fitting and fluid-model estimates, and creates BIVA-style visualizations. A rolling logger retains 500 records in CSV; the host-side displayed sweep is derived from recent readings.',
-    challenges: 'Manual GPIO chip-select handling is documented. End-to-end segment switching still requires independent verification.',
-    results:
-      'The report documents a 10-sample Z-TEST reference-network dataset at 50 kHz: mean resistance 82,240 Ω and mean reactance 9,868 Ω. Reported coefficients of variation are below 0.02% for resistance and below 0.03% for reactance. These are report results, not independently reproduced measurements.',
-    limitations: [
-      'Repeatability is not the same as accuracy.',
-      'These results do not establish clinical validation and should not be described as independently verified.',
-      'Automated multi-frequency hardware sweeps are future work; the current host code derives its displayed sweep from recent readings.',
-      'End-to-end segment switching requires independent verification.',
-      'Physiological estimates require independent validation.',
-      'Electrical safety and medical diagnostic claims are not established.',
+    technologies: ['KK2 Flight Controller', '400 KV Brushless Motors', 'Radio Control', 'Quadcopter'],
+    hardware: ['KK2 Flight Controller', '400 KV Brushless Motors', 'ESCs', 'Propellers', 'FlySky CT6B Transmitter and Receiver', 'Quadcopter frame', 'Battery'],
+    caseStudy: [
+      {
+        title: '1. Project Overview',
+        paragraphs: [
+          'This quadcopter was one of my early hands-on experiences with drone technology. It was a collaborative school project that my teammates and I assembled at our school’s Atal Tinkering Lab (ATL).',
+          'The project was based on a KK2 flight controller and gave me an opportunity to understand the basic hardware and working principles of a multi-rotor aircraft.',
+        ],
+      },
+      {
+        title: '2. Hardware Used',
+        items: [
+          '**Flight Controller:** KK2 Flight Controller',
+          '**Motors:** 400 KV Brushless Motors',
+          '**Radio Control:** FlySky CT6B Transmitter and Receiver',
+          '**Other Components:** ESCs, propellers, quadcopter frame and battery.',
+        ],
+      },
+      {
+        title: '3. Testing and Learning Experience',
+        paragraphs: [
+          'We assembled the quadcopter and tested its flight on our school grounds.',
+          'Working on this project gave me valuable practical exposure to drone assembly, flight-controller hardware and radio-control systems. More importantly, it introduced me to the world of drones and aerial robotics, which became an important starting point in my interest in robotics and embedded systems.',
+        ],
+      },
+      {
+        title: 'System Components',
+        columns: [
+          {
+            title: 'HARDWARE',
+            items: [
+              'KK2 Flight Controller',
+              '400 KV Brushless Motors',
+              'ESCs and Propellers',
+              'FlySky CT6B Transmitter and Receiver',
+              'Quadcopter Frame and Battery',
+            ],
+          },
+          {
+            title: 'ENVIRONMENT',
+            items: [
+              'School Atal Tinkering Lab (ATL)',
+              'Collaborative Group Project',
+            ],
+          },
+        ],
+      },
+      {
+        title: 'Project Status',
+        paragraphs: ['Completed and flight-tested as a school-level collaborative project.'],
+      },
     ],
-    futureWork: [
-      'Calibrated reference-impedance measurements.',
-      'True multi-frequency hardware acquisition.',
-      'Verified segment switching.',
-      'Comparison of analytical estimates with suitable reference data.',
-      'Further validation of physiological estimates.',
-    ],
-    specifications: [
-      { label: 'Excitation', value: '50 kHz' },
-      { label: 'Reference dataset', value: '10-sample Z-TEST network' },
-      { label: 'Mean resistance', value: '82,240 Ω' },
-      { label: 'Mean reactance', value: '9,868 Ω' },
-      { label: 'Resistance CV', value: '< 0.02%' },
-      { label: 'Reactance CV', value: '< 0.03%' },
-      { label: 'Rolling log', value: '500 records' },
-    ],
-   
-    resources: [
-      { label: 'Project report (web-optimized PDF)', href: 'https://ashutosh-ubuntu-portfolio.vercel.app/api/media?id=e6beaf65-8943-4ed0-882e-8e7269e37ce6.pdf', note: 'External report resource.' },
-      { label: 'Firmware and acquisition source', href: 'https://github.com/ashupsingh/spectroscopy/tree/main/src', note: 'External repository; ownership by Narayan is not asserted.' },
-      { label: 'Python analysis engine', href: 'https://github.com/ashupsingh/spectroscopy/blob/main/bioimpedance_engine.py', note: 'External repository; ownership by Narayan is not asserted.' },
-      { label: 'Serial driver and sweep implementation', href: 'https://github.com/ashupsingh/spectroscopy/blob/main/ad5940_adg2128_driver.py', note: 'External repository; ownership by Narayan is not asserted.' },
-      { label: 'Hardware pin mapping', href: 'https://github.com/ashupsingh/spectroscopy/blob/main/nrf52840dk_nrf52840.overlay', note: 'External repository; ownership by Narayan is not asserted.' },
-      { label: 'Module photo credit', href: 'https://www.nordicsemi.cn/tools/nrf52840dk/', note: 'External image credit.' },
-    ],
-    relatedProjects: ['sallen-key-active-low-pass-filter'],
   },
   {
     id: 'home-automation-systems',
@@ -975,14 +1719,509 @@ export const projects: Project[] = [
     title: 'Home Automation Systems',
     category: 'Embedded Systems / IoT',
     interestCategory: 'Embedded/IoT',
-    shortDescription: 'ESP32-based appliance control and sensor monitoring with a DTMF control concept.',
+    shortDescription: 'An individual school-era project exploring telephone-based DTMF control and Wi-Fi-based IoT home automation.',
     overview:
-      'A home-automation project exploring wireless appliance control and sensor monitoring using ESP32, alongside DTMF-based remote switching.',
+      'An individual school-era project exploring two different approaches to remote home automation: telephone-based DTMF control and Wi-Fi-based IoT.',
+    caseStudyHeading: 'ESP32 & DTMF-Based Home Automation – Controlling Appliances With and Without the Internet',
     featured: false,
-    technologies: ['ESP32', 'DTMF', 'Embedded systems', 'Wireless control', 'Sensor monitoring'],
-    hardware: ['ESP32', 'Sensors', 'Appliance switching interface'],
-    problem: 'Explore remote appliance control and sensor monitoring in a connected home system.',
-    objective: 'Develop ESP32-based wireless appliance control and DTMF-based remote switching.',
-    implementation: 'The résumé documents ESP32 smart-home systems for wireless appliance control and sensor monitoring, with DTMF control logic for remote switching via telecommunication networks.',
+    technologies: ['Arduino', 'DTMF', 'ESP32', 'Blynk IoT', 'Wi-Fi', 'Embedded C/C++'],
+    hardware: ['Arduino Microcontroller', 'DTMF Decoder IC', 'Mobile Phone', 'ESP32 Development Board', '4-Channel Relay Module'],
+    software: ['Arduino IDE', 'Embedded C/C++', 'Blynk IoT Platform'],
+    caseStudy: [
+      {
+        title: '1. The Idea Behind the Project',
+        paragraphs: [
+          'This was an individual project I developed during my school years to explore how everyday household electrical appliances could be controlled remotely.',
+          'Instead of relying on just one communication method, I experimented with two different approaches. I initially developed a DTMF-based home automation system using an Arduino and a DTMF decoder IC. Later, I developed an upgraded version using an ESP32 and the Blynk IoT platform.',
+          'The first version allowed me to control appliances through telephone keypad inputs without requiring an internet connection, while the second version introduced Wi-Fi-based remote control through a smartphone application.',
+        ],
+      },
+      {
+        title: '2. Phase 1 – Offline Control via DTMF',
+        paragraphs: [
+          'The initial version was based on a DTMF (Dual-Tone Multi-Frequency) home automation system that did not require an internet connection or a dedicated smartphone application.',
+          'I used an Arduino microcontroller, a DTMF decoder IC, and an old mobile phone to develop the system.',
+          'A spare mobile phone was connected to the DTMF decoder circuit and configured to automatically answer incoming calls.',
+          'By calling that phone from another mobile phone and pressing keypad digits, I could generate specific DTMF tones.',
+          'The DTMF decoder IC translated these keypad tones into digital control signals, which were used by the Arduino-based system to control the connected appliances.',
+          'Different keypad inputs could be assigned to different appliances. For example, pressing a particular key could switch the corresponding light ON or OFF.',
+          'This effectively turned an ordinary telephone call into a remote-control interface for household appliances.',
+          '**Key Features**',
+        ],
+        items: [
+          'DTMF-based appliance control using Arduino.',
+          'Telephone keypad-based switching.',
+          'Mobile phone-based remote operation.',
+          'Internet-free control using cellular voice communication.',
+          'DTMF decoder IC for converting keypad tones into digital signals.',
+        ],
+      },
+      {
+        title: '3. Phase 2 – Wi-Fi IoT Upgrade with ESP32 & Blynk',
+        paragraphs: [
+          'After experimenting with the DTMF-based system, I developed an upgraded version using an ESP32 development board and the Blynk IoT platform.',
+          'The objective was to introduce a more convenient approach to remote appliance control using Wi-Fi and internet connectivity.',
+          'The ESP32 was connected to a four-channel relay module, allowing independent control of four electrical appliance channels.',
+          'Using the Blynk mobile application, I could remotely operate the connected appliances through my smartphone without needing to be physically near the system.',
+          'The application provided a simple interface with individual controls for switching the connected appliance channels ON and OFF.',
+          '**Key Features**',
+        ],
+        items: [
+          'ESP32-based IoT home automation.',
+          'Four-channel relay-based appliance control.',
+          'Remote operation through the Blynk mobile application.',
+          'Wi-Fi and internet-based communication.',
+          'Independent control of four connected appliance channels.',
+        ],
+        afterItems: [
+          'This version introduced me to IoT-based embedded systems, wireless communication, and smartphone-controlled hardware.',
+        ],
+      },
+      {
+        title: '4. Hardware Design & Technical Components',
+        paragraphs: [
+          'The project involved two different hardware configurations, each based on a different communication and control approach.',
+          '**Main Hardware Components**',
+        ],
+        table: {
+          headers: ['Component', 'Application'],
+          rows: [
+            { label: 'Arduino Microcontroller', value: 'Main controller in the DTMF version' },
+            { label: 'DTMF Decoder IC', value: 'Decoding telephone keypad signals' },
+            { label: 'Mobile Phone', value: 'Telephone-based remote input' },
+            { label: 'ESP32 Development Board', value: 'Main controller in the IoT version' },
+            { label: '4-Channel Relay Module', value: 'Appliance switching' },
+          ],
+        },
+        subsections: [
+          {
+            title: 'Software & Development Tools',
+            items: [
+              'Arduino IDE',
+              'Embedded C/C++',
+              'Blynk IoT Platform',
+            ],
+          },
+        ],
+      },
+      {
+        title: '5. Project Evolution – DTMF vs ESP32 IoT',
+        paragraphs: [
+          'One of the interesting aspects of this project was experimenting with two different approaches to remote appliance control.',
+        ],
+        table: {
+          headers: ['Parameter', 'DTMF Version', 'ESP32 IoT Version'],
+          rows: [
+            { label: 'Controller', value: 'Arduino', thirdValue: 'ESP32' },
+            { label: 'Communication', value: 'Cellular Voice Call', thirdValue: 'Wi-Fi / Internet' },
+            { label: 'Input Interface', value: 'Mobile Phone Keypad', thirdValue: 'Blynk Mobile App' },
+            { label: 'Signal Decoding', value: 'DTMF Decoder IC', thirdValue: 'ESP32' },
+            { label: 'Appliance Control', value: 'Arduino-Based Control', thirdValue: '4-Channel Relay Module' },
+            { label: 'Internet Requirement', value: 'Not Required', thirdValue: 'Required for Internet-Based Remote Access' },
+          ],
+        },
+        afterTableParagraphs: [
+          'The DTMF version explored telephone-based appliance control without internet connectivity, while the ESP32 version introduced a Wi-Fi-based IoT approach using a smartphone application.',
+        ],
+      },
+      {
+        title: 'Final Thoughts',
+        paragraphs: [
+          'Building both the DTMF and ESP32 versions as an individual school project gave me practical experience with two different approaches to remote home automation.',
+          'Starting with a telephone-controlled circuit and later developing an ESP32-based IoT version helped me understand how embedded systems, communication technologies, and hardware components can work together to control everyday electrical appliances.',
+          'The project gave me an opportunity to explore both traditional telecommunication-based control and modern IoT-based automation through hands-on experimentation.',
+        ],
+      },
+      {
+        title: '🔧 SYSTEM COMPONENTS',
+        columns: [
+          {
+            title: '⚙️ HARDWARE',
+            items: [
+              'Arduino Microcontroller (DTMF Version)',
+              'DTMF Decoder IC & Connected Mobile Phone (Offline Version)',
+              'ESP32 Development Board (IoT Version)',
+              '4-Channel Relay Module',
+            ],
+          },
+          {
+            title: '💻 SOFTWARE & TOOLS',
+            items: [
+              'Arduino IDE',
+              'Embedded C/C++',
+              'Blynk IoT Platform',
+            ],
+          },
+        ],
+      },
+      {
+        title: '📂 PROJECT STATUS',
+        items: [
+          'Completed as an individual school-era embedded systems project.',
+          'Initial version developed using Arduino and DTMF-based telephone control.',
+          'Upgraded version developed using ESP32 and the Blynk IoT platform.',
+          'Explored remote appliance control with and without an internet connection.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'lm3915-audio-vu-meter',
+    slug: 'lm3915-based-5-led-audio-vu-meter',
+    number: '12',
+    title: 'LM3915-Based 5-LED Audio VU Meter',
+    category: 'Audio / Analogue Electronics',
+    interestCategory: 'Audio',
+    shortDescription: 'A compact, DIY logarithmic audio level indicator built using the LM3915 display driver IC, assembled on a Zero PCB and integrated into an existing amplifier.',
+    overview:
+      'A compact, DIY logarithmic audio level indicator built using the LM3915 display driver IC, assembled on a Zero PCB and integrated into an existing amplifier. The circuit supports both Dot and Bar display modes, with PCB design files and Gerber files available on GitHub.',
+    caseStudyHeading: 'LM3915-Based 5-LED Audio VU Meter – A DIY Amplifier Upgrade',
+    featured: false,
+    technologies: ['LM3915', 'Analogue audio electronics', 'Logarithmic audio-level indication', 'LED display', 'PCB design'],
+    hardware: ['LM3915 logarithmic Dot/Bar display driver IC', 'Passive input conditioning components', 'Reference voltage and LED current-setting resistors', 'Capacitors', 'Zero PCB', 'Existing audio amplifier'],
+    software: ['Circuit design and PCB layout', 'Gerber file generation', 'Open-source hardware documentation'],
+    caseStudy: [
+      {
+        title: '1. The Idea Behind the Project',
+        paragraphs: [
+          'To be completely honest, building a VU meter is not the most complicated electronics project in the world. Still, it is a genuine part of my hands-on audio electronics journey, and I enjoyed building it enough to include it here.',
+          'The idea started with an existing amplifier I already had. It did not have any built-in VU meter or visual audio level indicator, and I felt it looked a little plain without one.',
+          'Instead of purchasing a ready-made display module, I decided to design and build my own compact LM3915-based LED VU meter and integrate it into the amplifier.',
+          'The objective was to create a simple visual display that responds to variations in the audio signal while exploring analogue electronics and logarithmic audio-level indication.',
+        ],
+      },
+      {
+        title: '2. Why a 5-LED Logarithmic Design?',
+        paragraphs: [
+          'For this project, I selected the LM3915 LED driver IC, which is designed to drive LEDs according to the level of an analogue input signal.',
+          'Unlike a linear display driver, the LM3915 uses a logarithmic response, making it suitable for audio-level indication.',
+          'A standard LM3915 configuration provides 10 LED outputs with logarithmic 3 dB steps across a 30 dB range.',
+          'However, the front panel of my amplifier had limited physical space for the display.',
+          'Rather than modifying the enclosure to accommodate a larger LED arrangement, I adapted the circuit into a compact five-LED configuration.',
+          'This allowed me to maintain a clean visual appearance while fitting the display into the available space on the amplifier.',
+        ],
+      },
+      {
+        title: '3. Dot Mode & Bar Mode Support',
+        paragraphs: [
+          'One of the useful features of the LM3915 is its built-in Dot and Bar display mode selection through Pin 9.',
+          'I designed the circuit to support both operating modes.',
+        ],
+        items: [
+          '**Bar Mode:** LEDs up to the current signal level remain illuminated, creating a rising bar-like visual representation as the audio signal increases.',
+          '**Dot Mode:** Only the LED corresponding to the current signal level is illuminated, creating a cleaner and more subtle display.',
+        ],
+        afterItems: [
+          'Both modes provide different visual representations of the incoming audio signal while using the same five-LED arrangement.',
+        ],
+      },
+      {
+        title: '4. Circuit Design & Working Principle',
+        paragraphs: [
+          'The circuit is centred around the LM3915 logarithmic LED display driver IC.',
+          'It receives an analogue audio signal and drives the connected LEDs according to the detected signal level.',
+          'The IC also provides regulated LED current, eliminating the need for individual current-limiting resistors for each LED when configured appropriately.',
+          'The circuit uses supporting passive components for signal conditioning, reference adjustment, and LED current configuration.',
+        ],
+      },
+      {
+        title: '5. PCB Design & Physical Assembly',
+        paragraphs: [
+          'For the current prototype, I assembled the complete circuit on a Zero PCB rather than manufacturing a dedicated custom PCB.',
+          'I also worked on designing the circuit schematic and PCB layout so that the design could be documented and fabricated in the future.',
+          'The PCB design and corresponding Gerber files have already been prepared and uploaded to GitHub.',
+          'This means the project includes both the physically assembled Zero PCB prototype and the files required for custom PCB fabrication.',
+          'I decided to keep the current implementation as a practical DIY build while also making the PCB design resources available for anyone interested in recreating or modifying the circuit.',
+        ],
+      },
+      {
+        title: '6. Integration with the Existing Amplifier',
+        paragraphs: [
+          'Rather than using a commercially available VU meter module, I built the circuit myself and integrated it into my existing amplifier.',
+          'Since the amplifier originally had no visual audio-level indicator, this circuit became an additional feature of the existing audio system.',
+          'The five-LED display provided a visual representation of the changing audio signal during music playback.',
+          'I also implemented both Dot and Bar display modes, allowing me to switch between two different visual effects.',
+          'The project involved building the analogue circuit and incorporating it into an existing amplifier while keeping the display compact enough to fit its front panel.',
+        ],
+      },
+      {
+        title: '7. Technical Learnings',
+        paragraphs: [
+          'This was an individual DIY electronics project where I worked on the circuit design, physical assembly, PCB layout, and integration.',
+          'My contributions included:',
+        ],
+        items: [
+          'Understanding the working principle of the LM3915 LED driver IC.',
+          'Designing and assembling the analogue VU meter circuit.',
+          'Implementing a compact five-LED display.',
+          'Exploring logarithmic audio-level indication.',
+          'Implementing Dot and Bar display modes.',
+          'Working with passive components for circuit operation.',
+          'Assembling the current prototype on a Zero PCB.',
+          'Preparing the circuit schematic and custom PCB layout.',
+          'Generating Gerber files for PCB fabrication.',
+          'Integrating the self-built VU meter into an existing amplifier.',
+        ],
+        afterItems: [
+          'Although this was a relatively compact project, it provided practical experience with analogue audio electronics, dedicated display driver ICs, circuit design, and hardware prototyping.',
+        ],
+      },
+      {
+        title: '8. Open Source & Project Resources',
+        paragraphs: [
+          'This is an open-source hardware project. I have uploaded the project resources to GitHub so that other electronics enthusiasts and makers can explore the circuit, understand its design, and recreate or modify it.',
+          'The available resources include:',
+        ],
+        items: [
+          'Circuit schematics.',
+          'PCB design files.',
+          'Gerber files for PCB fabrication.',
+          'Project design documentation.',
+          'Build photographs.',
+        ],
+        links: [
+          { label: '**GitHub Repository:** [Add GitHub Link]', note: 'The repository URL was not included in the supplied PDF.' },
+        ],
+      },
+      {
+        title: 'Final Thoughts',
+        paragraphs: [
+          'Not every project has to involve a complex microcontroller system or an advanced embedded application to be worth building.',
+          'Sometimes, adding a simple visual feature to an existing piece of hardware can be a satisfying engineering exercise.',
+          'This project gave me another opportunity to work with analogue electronics, understand the LM3915 display driver, design a PCB, and improve my existing audio setup with a custom-built five-LED VU meter.',
+          'What started as a small idea to make my amplifier look better eventually became a complete DIY hardware project, including a working Zero PCB prototype and a documented PCB design with fabrication-ready Gerber files.',
+          'It was a small but meaningful addition to my DIY audio journey.',
+        ],
+      },
+      {
+        title: '🔧 SYSTEM COMPONENTS',
+        columns: [
+          {
+            title: '⚙️ HARDWARE',
+            items: [
+              'LM3915 Logarithmic Dot/Bar Display Driver IC',
+              'Passive Input Conditioning Components',
+              'Reference Voltage & LED Current-Setting Resistors',
+              'Capacitors',
+              'Zero PCB (Current Prototype)',
+              'Existing Audio Amplifier',
+            ],
+          },
+          {
+            title: '💻 DOMAINS & TOOLS',
+            items: [
+              'Analogue Audio Electronics',
+              'Logarithmic Audio-Level Indication',
+              'LED Driver ICs',
+              'Circuit Design & PCB Layout',
+              'Gerber File Generation',
+              'Open-Source Hardware Documentation',
+            ],
+          },
+        ],
+      },
+      {
+        title: '📂 PROJECT RESOURCES',
+        items: [
+          'GitHub Repository: [Add GitHub Link]',
+          'Circuit Schematics',
+          'PCB Design Files',
+          'Gerber Files for PCB Fabrication',
+          'Build Photographs',
+        ],
+      },
+      {
+        title: '📌 PROJECT STATUS',
+        items: [
+          'Working prototype assembled on Zero PCB.',
+          'Integrated into an existing amplifier.',
+          'Custom five-LED logarithmic audio-level display.',
+          'Supports both Dot and Bar display modes.',
+          'PCB layout and Gerber files prepared.',
+          'Design files and project resources available on GitHub.',
+        ],
+      },
+    ],
+    relatedProjects: ['sallen-key-active-low-pass-filter'],
+  },
+  {
+    id: 'verilog-digital-logic-design',
+    slug: 'digital-logic-design-verilog-hdl',
+    number: '13',
+    title: 'Digital Logic Design & Verification in Verilog HDL',
+    category: 'VLSI / Digital Design',
+    interestCategory: 'Miscellaneous',
+    shortDescription: 'Exploring digital logic design and hardware description languages through Verilog HDL coding, testbench development, and simulation-based verification using EDA Playground.',
+    overview:
+      'Exploring digital logic design and hardware description languages through Verilog HDL coding, testbench development, and simulation-based verification using EDA Playground.',
+    caseStudyHeading: 'Digital Logic Design & Verification in Verilog HDL – Building My VLSI Foundation',
+    featured: false,
+    technologies: ['Verilog HDL', 'EDA Playground', 'RTL coding', 'Testbenches', 'Waveform analysis'],
+    software: ['EDA Playground', 'Verilog HDL', 'Waveform viewer'],
+    caseStudy: [
+      {
+        title: '1. Why I Worked on This',
+        paragraphs: [
+          'As an Electronics and Communication Engineering student specializing in VLSI Design & Embedded Systems, I explored Verilog HDL to understand how digital circuits can be described, implemented, and simulated using a hardware description language.',
+          'Understanding digital logic through truth tables and Boolean expressions is one part of the learning process. Writing actual Verilog code and observing how signals behave over time in a simulator helps connect theoretical concepts with practical hardware design.',
+          'This work was part of my coursework and self-practice to build a foundation in digital logic design, RTL coding, and functional verification.',
+          'I used EDA Playground to write Verilog modules, develop corresponding testbenches, and observe simulation waveforms.',
+        ],
+      },
+      {
+        title: '2. Circuits Designed & Simulated',
+        paragraphs: ['I practised designing and simulating a range of foundational combinational and sequential digital circuits.'],
+        subsections: [
+          {
+            title: 'Basic Logic Gates & Boolean Expressions',
+            paragraphs: ['Explored standard logic gates and Boolean expressions through Verilog implementations.'],
+            items: [
+              'AND, OR and NOT Gates',
+              'NAND and NOR Gates',
+              'XOR Gate',
+              "Boolean expression implementation, such as Y = AB + A'C",
+              'Gate-Level and Dataflow Modelling',
+            ],
+          },
+          {
+            title: 'Arithmetic & Parity Circuits',
+            paragraphs: ['Worked on basic arithmetic and parity-related digital circuits.'],
+            items: [
+              'Half Adder',
+              'Full Adder',
+              'Even Parity Checker',
+              'Odd Parity Checker',
+            ],
+          },
+          {
+            title: 'Data Routing & Encoding Circuits',
+            paragraphs: ['Explored different circuits used for data selection, routing, encoding, and decoding.'],
+            items: [
+              '4-to-2 Encoder',
+              '2-to-4 Decoder',
+              '4-to-1 Multiplexer (MUX)',
+              '1-to-4 Demultiplexer (DEMUX)',
+            ],
+          },
+          {
+            title: 'Sequential Logic Circuits',
+            paragraphs: ['Practised sequential circuit modelling to understand how digital systems maintain and update their states.'],
+            items: [
+              'SR Flip-Flop',
+              'D Flip-Flop',
+              'T Flip-Flop',
+            ],
+          },
+        ],
+      },
+      {
+        title: '3. Verilog HDL Modelling & Testbench Development',
+        paragraphs: [
+          'Along with writing the individual Verilog modules, I also worked on developing corresponding testbenches to verify their logical behaviour through simulation.',
+          'Some of the concepts I explored included:',
+        ],
+        items: [
+          '**Gate-Level Modelling:** Describing digital circuits using logic gate primitives.',
+          '**Dataflow Modelling:** Implementing Boolean expressions using continuous assignments.',
+          '**Wire & Reg Data Types:** Understanding their usage in Verilog designs.',
+          '**Testbench Development:** Applying input stimulus combinations and checking outputs against expected logical behaviour.',
+          '**Functional Verification:** Observing whether the simulated circuit behaviour matched the expected truth tables.',
+        ],
+      },
+      {
+        title: '4. Simulation & Waveform Analysis',
+        paragraphs: [
+          'I used **EDA Playground** as the primary platform for writing and simulating Verilog HDL designs.',
+          'Simulation waveforms helped me understand how inputs and outputs change over time and how different digital circuits respond to applied input combinations.',
+          'Through waveform analysis, I became familiar with:',
+        ],
+        items: [
+          'Observing input and output signal transitions.',
+          'Verifying circuit behaviour against expected results.',
+          'Identifying logical errors through simulation.',
+          'Understanding propagation delay.',
+          'Exploring rise time and fall time concepts.',
+        ],
+        afterItems: [
+          'This helped me move beyond simply checking whether the Verilog code compiled and focus on verifying the actual behaviour of the designed circuits.',
+        ],
+      },
+      {
+        title: '5. Tools & Technologies',
+        paragraphs: ['The primary language and platform used during this learning exercise were:'],
+        table: {
+          headers: ['Tool / Technology', 'Application'],
+          rows: [
+            { label: 'Verilog HDL', value: 'Digital circuit description and modelling' },
+            { label: 'EDA Playground', value: 'Verilog coding and simulation' },
+            { label: 'Testbenches', value: 'Functional verification' },
+            { label: 'Waveform Viewer', value: 'Simulation result analysis' },
+          ],
+        },
+      },
+      {
+        title: '6. Learning Outcomes',
+        paragraphs: [
+          'Working on these digital logic exercises helped me develop a better understanding of how theoretical digital electronics concepts translate into hardware description language implementations.',
+          'Some of the key concepts I became familiar with included:',
+        ],
+        items: [
+          'Writing and understanding Verilog HDL modules.',
+          'Implementing combinational and sequential logic.',
+          'Understanding gate-level and dataflow modelling.',
+          'Developing testbenches for different digital circuits.',
+          'Applying input stimulus combinations for functional verification.',
+          'Reading and interpreting simulation waveforms.',
+          'Identifying and debugging logical errors through simulation.',
+        ],
+        afterItems: [
+          'Most importantly, this exercise helped me start thinking in terms of hardware behaviour rather than treating Verilog as a conventional programming language.',
+        ],
+      },
+      {
+        title: 'Final Thoughts',
+        paragraphs: [
+          'These exercises were foundational digital design and simulation experiments rather than a complete chip or processor implementation.',
+          'Working with Verilog HDL and EDA Playground gave me practical exposure to RTL coding, digital circuit modelling, testbench development, and waveform-based verification.',
+          'Moving from paper-based truth tables to writing actual HDL code and observing simulated signal behaviour helped strengthen my understanding of digital logic design.',
+          'This learning experience provided an initial foundation for exploring more advanced topics in VLSI design, RTL development, and functional verification.',
+        ],
+      },
+      {
+        title: '🔧 SYSTEM COMPONENTS',
+        columns: [
+          {
+            title: '💻 LANGUAGE & TOOLS',
+            items: [
+              'Verilog HDL',
+              'EDA Playground (Simulation & Waveform Viewer)',
+            ],
+          },
+          {
+            title: '⚙️ CORE CONCEPTS',
+            items: [
+              'Combinational & Sequential Logic',
+              'Logic Gates & Boolean Expressions',
+              'Half Adders & Full Adders',
+              'Even & Odd Parity Checkers',
+              'Encoders & Decoders',
+              'Multiplexers (MUX) & Demultiplexers (DEMUX)',
+              'SR, D & T Flip-Flops',
+              'Gate-Level & Dataflow Modelling',
+              'Testbench Writing & Waveform Verification',
+            ],
+          },
+        ],
+      },
+      {
+        title: '🚀 FUTURE WORK',
+        items: [
+          'Move from individual logic blocks to designing and verifying Finite State Machines (FSMs).',
+          'Explore small datapath modules such as an ALU or UART controller.',
+          'Explore synthesis workflows.',
+          'Deploy verified Verilog designs onto an actual FPGA board.',
+        ],
+      },
+    ],
   },
 ]

@@ -11,9 +11,8 @@
   --plinth-bevel: #dcdcdc;
   position: relative;
   width: 100%;
-  max-width: 1220px;
   margin: 0 auto;
-  padding: 48px 20px 64px;
+  padding: 48px max(5.2vw, calc((100vw - 1400px)/2)) 64px;
   background: #fff;
   color: var(--exploration-ink);
   font-family: "IBM Plex Mono", "JetBrains Mono", monospace;
@@ -290,7 +289,7 @@
 @keyframes exploration-slide-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (min-width: 640px) {
-  .exploration-section { padding: 56px 28px 72px; }
+  .exploration-section { padding-top: 56px; padding-bottom: 72px; }
 }
 
 @media (min-width: 960px) {
@@ -331,6 +330,10 @@
   .exploration-track-right { grid-column: 2 / -1; align-items: flex-start; margin-top: 2px; }
   .exploration-track-main p { -webkit-line-clamp: 2; }
   .exploration-block-header { padding: 12px; }
+}
+
+@media (max-width: 680px) {
+  .exploration-section { padding-right: 20px; padding-left: 20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

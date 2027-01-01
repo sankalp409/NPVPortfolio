@@ -7,12 +7,12 @@ A frontend-only portfolio built with React, TypeScript, Vite, Tailwind CSS, Reac
 Portfolio copy and lists are kept in `src/data/`:
 
 - `profile.ts` — name, introduction, education, location, and confirmed contact links.
-- `projects.ts` — project archive and case-study content; add a project here and it appears in the archive and its slug route.
+- `projects.ts` — project detail content; projects appear in the home page's exploration decks and their slug routes.
 - `interests.ts` — exactly three technical-interest groupings.
 - `skills.ts` — grouped skills without proficiency claims.
 - `achievements.ts` — competition and technical milestones.
 
-Project artwork is deliberately generated as an abstract local visual, not presented as a photograph of a real build. Place future originals under `public/images/projects/<project-slug>/`, then add the path and set `available: true` in the relevant `coverImage` or `images` entry in `projects.ts`. Missing images fall back to the artwork. Bioimpedance research image paths are documented in `public/images/projects/bioimpedance/README.md`.
+Project artwork is deliberately generated as an abstract local visual, not presented as a photograph of a real build. Place future originals under `public/images/projects/<project-slug>/`, then add the path and set `available: true` in the relevant `coverImage` or `images` entry in `projects.ts`. Missing images fall back to the artwork.
 
 The current site uses locally bundled Road Rage for display headings and JetBrains Mono for body copy and technical labels. Their SIL Open Font Licenses are in `public/fonts/`. Dogjaw and Monospaceland source files are present at the project root, but are not loaded or copied into the deployable assets until web-embedding and distribution rights are confirmed.
 
@@ -25,7 +25,7 @@ The downloadable resume is `public/resume.pdf`; replace it with a newer verified
 ## Routes
 
 - `/` — home
-- `/projects` — searchable and filterable archive
+- `/projects` — redirects to the home page
 - `/projects/:slug` — project case studies
 - `/about` — introduction, interests, education, skills, achievements
 - `/contact` — direct-contact information (no backend form)
