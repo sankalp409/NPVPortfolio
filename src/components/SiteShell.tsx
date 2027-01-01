@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import { Menu, X } from 'lucide-react'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { Menu, Moon, Sun, X } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { ListenPlayer } from './ListenPlayer'
 
@@ -11,8 +11,26 @@ const links = [
 
 export function SiteShell() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      return window.localStorage.getItem('npv-theme') === 'dark' ? 'dark' : 'light'
+    } catch (error) {
+      console.error('Theme preference could not be read:', error)
+      return 'light'
+    }
+  })
   const location = useLocation()
   const closeMenu = () => setMenuOpen(false)
+
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      window.localStorage.setItem('npv-theme', theme)
+    } catch (error) {
+      console.error('Theme preference could not be saved:', error)
+    }
+  }, [theme])
+
   useEffect(() => {
     const target = location.hash ? document.getElementById(location.hash.slice(1)) : null
     if (target) target.scrollIntoView()
@@ -22,27 +40,39 @@ export function SiteShell() {
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
-      <header className="site-header">
-        <div className="header-brand-group">
-          <Link className="wordmark" to="/" aria-label="Narayan Prasad home" onClick={closeMenu}>
-            <span className="wordmark-mark">NP</span>
-            <span className="wordmark-name">NARAYAN<br />PRASAD</span>
-          </Link>
-          <ListenPlayer />
-        </div>
-        <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-          {menuOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
-        <nav className={`primary-nav${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
-          {links.map(({ to, label, end }, index) => (
-            <NavLink key={to} to={to} end={end} onClick={closeMenu} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-              <span>{index + 1}.</span>
-              <span>{label}</span>
-            </NavLink>
-          ))}
-        </nav>
-      </header>
-      <main id="main" key={location.pathname}><Outlet /></main>
+      <div className="theme-layer">
+        <header className="site-header">
+          <div className="header-brand-group">
+            <Link className="wordmark" to="/" aria-label="Narayan Prasad home" onClick={closeMenu}>
+              <span className="wordmark-mark">NP</span>
+              <span className="wordmark-name">NARAYAN<br />PRASAD</span>
+            </Link>
+            <ListenPlayer />
+          </div>
+          <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? <X size={21} /> : <Menu size={21} />}
+          </button>
+          <nav className={`primary-nav${menuOpen ? ' is-open' : ''}`} aria-label="Main navigation">
+            <button
+              className="nav-theme-toggle"
+              type="button"
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+              aria-pressed={theme === 'dark'}
+              onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+            >
+              {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
+              <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+            </button>
+            {links.map(({ to, label, end }, index) => (
+              <NavLink key={to} to={to} end={end} onClick={closeMenu} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
+                <span>{index + 1}.</span>
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </nav>
+        </header>
+        <main id="main" key={location.pathname}><Outlet /></main>
+      </div>
     </>
   )
 }
