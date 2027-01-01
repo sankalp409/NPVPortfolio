@@ -91,7 +91,7 @@ export const projects: Project[] = [
           'For RGB lighting, I used the RP2040-Zero’s onboard NeoPixel LED along with an additional external RGB LED to give the macropad a subtle gaming-inspired appearance.',
           'After all, as the popular gaming joke goes:',
         ],
-        quote: '“More RGB = More FPS!”🤣',
+        quote: '“More RGB = More FPS!”',
       },
       {
         title: '6. Experimenting with Multiple Layers',
@@ -137,24 +137,7 @@ export const projects: Project[] = [
         ],
         afterItems: ['My aim is to combine a more refined physical design with the exposed-electronics aesthetic that I personally enjoy.'],
       },
-      {
-        title: '10. Open Source and Project Resources',
-        paragraphs: [
-          'Apna Dost is an open-source hardware and firmware project. I want other makers, students, electronics enthusiasts and developers to be able to explore the design, understand how it works and modify it according to their requirements.',
-          'The available project resources include:',
-        ],
-        items: [
-          'QMK firmware and source code',
-          'EasyEDA schematics and PCB design files',
-          'Gerber files for PCB fabrication',
-          'Custom keycap and stencil design files',
-          'Project documentation and build details',
-        ],
-        links: [
-          { label: '**GitHub Repository:** NP-Vishwakarma/apna_dost', href: 'https://github.com/NP-Vishwakarma/apna_dost' },
-          { label: '**Instructables Guide:** DIY Custom RP2040 Macropad With OLED and Encoder', note: 'The PDF does not include a published article URL.' },
-        ],
-      },
+    
       {
         title: 'Final Thoughts',
         items: [
@@ -203,7 +186,7 @@ export const projects: Project[] = [
         title: '📂 Project Resources',
         links: [
           { label: '**GitHub Repository:** NP-Vishwakarma/apna_dost', href: 'https://github.com/NP-Vishwakarma/apna_dost' },
-          { label: '**Instructables Guide:** [Add your published article link]', note: 'No published article link was provided in the PDF.' },
+          { label: '**Instructables Guide:** DIY Custom RP2040 Macropad With OLED and Encoder', href: 'https://www.instructables.com/DIY-Custom-RP2040-Macropad-With-OLED-and-Encoder-Q/' },
         ],
       },
     ],
@@ -974,20 +957,7 @@ export const projects: Project[] = [
       { label: 'Reactance CV', value: '< 0.03%' },
       { label: 'Rolling log', value: '500 records' },
     ],
-    images: [
-      {
-        src: '/images/projects/bioimpedance/spectroscopy-1.png',
-        alt: 'Placeholder for the report figure showing 50 kHz Z-TEST calibration readings',
-        caption: 'Reported 50 kHz Z-TEST calibration readings — report page 3, Table I.',
-        available: false,
-      },
-      {
-        src: '/images/projects/bioimpedance/nrf52840-dk.png',
-        alt: 'Placeholder for an nRF52840 DK module photograph',
-        caption: 'nRF52840 DK module — see external photo credit in resources.',
-        available: false,
-      },
-    ],
+   
     resources: [
       { label: 'Project report (web-optimized PDF)', href: 'https://ashutosh-ubuntu-portfolio.vercel.app/api/media?id=e6beaf65-8943-4ed0-882e-8e7269e37ce6.pdf', note: 'External report resource.' },
       { label: 'Firmware and acquisition source', href: 'https://github.com/ashupsingh/spectroscopy/tree/main/src', note: 'External repository; ownership by Narayan is not asserted.' },

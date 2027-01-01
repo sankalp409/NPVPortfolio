@@ -8,7 +8,6 @@ Portfolio copy and lists are kept in `src/data/`:
 
 - `profile.ts` — name, introduction, education, location, and confirmed contact links.
 - `projects.ts` — project archive and case-study content; add a project here and it appears in the archive and its slug route.
-- `updates.ts` — activity journal entries. Use an ISO date (`YYYY-MM-DD`); add real, verified updates here and the home preview and `/updates` will share and sort them newest-first.
 - `interests.ts` — exactly three technical-interest groupings.
 - `skills.ts` — grouped skills without proficiency claims.
 - `achievements.ts` — competition and technical milestones.
@@ -28,7 +27,6 @@ The downloadable resume is `public/resume.pdf`; replace it with a newer verified
 - `/` — home
 - `/projects` — searchable and filterable archive
 - `/projects/:slug` — project case studies
-- `/updates` — chronological engineering journal
 - `/about` — introduction, interests, education, skills, achievements
 - `/contact` — direct-contact information (no backend form)
 

@@ -4,15 +4,12 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, Copy, ExternalLi
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { ProjectCard } from './components/ProjectCard'
 import { ProjectVisual } from './components/ProjectVisual'
-import { UpdateList } from './components/UpdateList'
 import { achievements } from './data/achievements'
 import { interests } from './data/interests'
 import { profile } from './data/profile'
 import { projects } from './data/projects'
 import { skills } from './data/skills'
-import type { Project, UpdateCategory } from './data/types'
-import { updates } from './data/updates'
-import { sortUpdatesNewestFirst } from './data/utils'
+import type { Project } from './data/types'
 
 function PageMeta({ title, description }: { title: string; description: string }) {
   useEffect(() => {
@@ -27,10 +24,10 @@ function PageMeta({ title, description }: { title: string; description: string }
   return null
 }
 
-function SectionHeading({ index, eyebrow, title, inverse = false }: { index: string; eyebrow: string; title: ReactNode; inverse?: boolean }) {
+function SectionHeading({ index, eyebrow, title, inverse = false }: { index?: string; eyebrow?: string; title: ReactNode; inverse?: boolean }) {
   return (
     <div className={`section-heading${inverse ? ' inverse' : ''}`}>
-      <div className="section-index">{index} <span>—</span> {eyebrow}</div>
+      {(index || eyebrow) && <div className="section-index">{index && <>{index}{eyebrow && <> <span>—</span> </>}</>}{eyebrow}</div>}
       <h2>{title}</h2>
     </div>
   )
@@ -51,7 +48,7 @@ function ContactCallout() {
       <h2>Have an interesting problem?<br /><em>Let’s build something.</em></h2>
       <p>For project, research, or engineering conversations, visit the contact page.</p>
       <Link to="/contact" className="button button-light">Start a conversation <ArrowUpRight size={16} /></Link>
-      <div className="callout-mark">NP<span> / 01</span></div>
+       
     </section>
   )
 }
@@ -59,7 +56,7 @@ function ContactCallout() {
 export function HomePage() {
   return (
     <>
-      <PageMeta title="Engineering Portfolio" description="Narayan Prasad — Electronics and embedded systems engineering portfolio. Explore hardware, firmware, IoT, and research projects." />
+      <PageMeta title="Engineering Portfolio" description={profile.introduction} />
       <section className="hero-section">
         <div className="hero-grid">
           <div className="hero-copy">
@@ -69,14 +66,13 @@ export function HomePage() {
             <p className="hero-description">{profile.introduction}</p>
             <div className="hero-actions">
               <Link to="/projects" className="button button-primary">Explore projects <ArrowUpRight size={16} /></Link>
-              <Link to="/updates" className="button button-outline">Latest updates <ArrowRight size={16} /></Link>
               <Link to="/about" className="button button-outline">About me <ArrowUpRight size={16} /></Link>
               <ResumeControl />
             </div>
           </div>
           <div className="hero-art-wrap">
             <div className="hero-art">
-              <span className="hero-art-label">SYSTEM / 001</span>
+              <span className="hero-art-label"> HARDWARE × CODE</span>
               <div className="hero-oscilloscope">
                 <svg viewBox="0 0 600 460" role="img" aria-label="Abstract oscilloscope waveform and circuit linework">
                   <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="currentColor" strokeOpacity=".12" strokeWidth="1" /></pattern></defs>
@@ -97,22 +93,18 @@ export function HomePage() {
                   </div>
                 )}
               </div>
-              <div className="hero-coordinates"><span>GREATER NOIDA</span><span>INDIA / ECE</span></div>
-              <div className="hero-art-footer"><span>FIELD NOTES / HARDWARE × CODE</span><span>ECE / VLSI</span></div>
+              
+              
               <div className="hero-orbit"><span>ECE</span><span>VLSI</span><span>IoT</span></div>
             </div>
-            <div className="hero-caption"><span>FIG. 01</span><span>Signal / system / physical world</span></div>
+            
           </div>
         </div>
-        <div className="hero-bottomline">
-          <span><MapPin size={14} /> {profile.location}</span>
-          <span>{profile.education.degree} — ECE / VLSI DESIGN & EMBEDDED SYSTEMS</span>
-          <span>2024—2028</span>
-        </div>
+       
       </section>
       <section className="section section-paper section-interests">
         <div className="section-inner">
-          <SectionHeading index="01" eyebrow="TECHNICAL INTERESTS" title={<>Areas of EXPLORATION</>} />
+         <SectionHeading title={<>Areas of EXPLORATION</>} />
           <div className="interest-heading-divider" aria-hidden="true" />
           <div className="interest-grid">{interests.map((interest, index) => (
             <Link
@@ -392,9 +384,9 @@ export function HomePage() {
       </section>
       <section className="section section-paper">
         <div className="section-inner about-intro">
-          <div className="about-stamp">ABOUT<br />NARAYAN<br /><span>ECE / 2024—28</span></div>
+          <div className="about-stamp">ABOUT</div>
           <div className="about-intro-copy">
-            <div className="section-index">02 — ABOUT</div>
+           
             <h2>Curiosity turns<br />into <em>circuits.</em></h2>
             <p>{profile.about}</p>
             <Link className="text-link" to="/about">More about me <ArrowUpRight size={15} /></Link>
@@ -403,7 +395,7 @@ export function HomePage() {
       </section>
       <section className="section section-ink achievements-section">
         <div className="section-inner">
-          <div className="section-intro-row"><SectionHeading index="03" eyebrow="MILESTONES" title={<>Built, tested,<br /><em>recognized.</em></>} inverse /><p className="section-aside inverse-aside">A record of competition results, selections, and technical work—without invented certificates or prize details.</p></div>
+          <div className="section-intro-row"><SectionHeading title={<>Built, tested,<br /><em>recognized.</em></>} inverse /><p className="section-aside inverse-aside">A record of competition results, selections, and technical work—without invented certificates or prize details.</p></div>
           <AchievementList />
           <div className="section-end-link"><Link to="/about" className="text-link text-link-light">More about my background <ArrowUpRight size={15} /></Link></div>
         </div>
@@ -414,7 +406,11 @@ export function HomePage() {
 }
 
 function AchievementList() {
-  return <div className="achievement-list">{achievements.map((achievement, index) => (
+  const orderedAchievements = [...achievements].sort(
+    (first, second) => Number(second.date || 0) - Number(first.date || 0),
+  )
+
+  return <div className="achievement-list">{orderedAchievements.map((achievement, index) => (
     <article key={`${achievement.title}-${achievement.date}`} className="achievement-row">
       <span className="achievement-number">{String(index + 1).padStart(2, '0')}</span>
       <div><h3>{achievement.title}</h3><p>{achievement.detail}</p></div>
@@ -450,9 +446,7 @@ export function ProjectArchivePage() {
   return (
     <>
       <PageMeta title="Projects" description="Browse Narayan Prasad's electronics, embedded systems, IoT, robotics, and research projects." />
-      <section className="page-hero page-hero-paper projects-archive-hero">
-        <div className="page-hero-inner"><div className="eyebrow">PROJECT ARCHIVE / {String(projects.length).padStart(2, '0')} CASE FILES</div><h1>Work in progress.</h1><p>Hardware, firmware, and research projects—from an idea on paper to a working system. Scope and results are presented as documented.</p>        <div className="page-hero-meta"><span>01 — {String(projects.length).padStart(2, '0')} / PROJECTS</span><span>ENGINEERING / INDEX</span></div></div>
-      </section>
+      
       <section className="archive-section">
         <div className="archive-toolbar">
           <div className="filter-stack"><span className="filter-label">FILTER BY TECHNICAL INTEREST</span><div className="filter-chips" role="group" aria-label="Filter by technical interest">{interestCategories.map((item) => <button key={item} type="button" aria-pressed={interest === item} className={`filter-chip${interest === item ? ' selected' : ''}`} onClick={() => setInterestFilter(item)}>{item}</button>)}</div></div>
@@ -461,7 +455,7 @@ export function ProjectArchivePage() {
             <button type="button" aria-pressed={layout === 'grid'} onClick={() => setLayout('grid')}>GRID</button><button type="button" aria-pressed={layout === 'list'} onClick={() => setLayout('list')}>LIST</button>
           </div>
         </div>
-        <div className="archive-count" id="project-results"><span>SHOWING {String(filtered.length).padStart(2, '0')} / {String(projects.length).padStart(2, '0')} PROJECTS</span><span>RESULTS UPDATE WITH YOUR FILTERS</span></div>
+        
         {filtered.length ? <div className={`project-grid archive-grid ${layout === 'list' ? 'list-layout' : ''}`}>{filtered.map((project, index) => <ProjectCard key={project.id} project={project} index={index} />)}</div> : <div className="no-results"><span>NO MATCHING PROJECTS</span><p>Try a different title, technology, category, or interest.</p><button className="text-link" onClick={clearFilters}>Clear filters <ArrowRight size={14} /></button></div>}
       </section>
       <ContactCallout />
@@ -552,42 +546,18 @@ export function ProjectDetailPage() {
   return <ProjectCaseStudy project={project} />
 }
 
-const updateCategories: UpdateCategory[] = ['Project Progress', 'Research', 'Achievement', 'Experiment', 'Learning', 'General Update']
-
-export function UpdatesPage() {
-  const [category, setCategory] = useState<UpdateCategory | 'All'>('All')
-  const sorted = sortUpdatesNewestFirst(updates)
-  const filtered = sorted.filter((update) => category === 'All' || update.category === category)
-  return (
-    <>
-      <PageMeta title="Latest Updates" description="Narayan Prasad's engineering activity journal for project progress, research, experiments, achievements, and learning." />
-      <section className="page-hero page-hero-ink journal-hero">
-        <div className="page-hero-inner"><div className="eyebrow"><span className="live-dot" /> FIELD JOURNAL / ENGINEERING ACTIVITY</div><h1>Latest<br /><em>Updates.</em></h1><p>A chronological record of developments across projects, experiments, research, and learning. Notes are added as verified work happens.</p><div className="page-hero-meta"><span>JOURNAL / {String(updates.length).padStart(2, '0')} NOTES</span><span>NEWEST FIRST / LOCAL DATA</span></div></div>
-        <div className="journal-hero-mark">LOG<br /><span>NP / 001</span></div>
-      </section>
-      <section className="journal-section">
-        <div className="journal-toolbar"><div className="filter-label">FILTER BY CATEGORY</div>                <div className="filter-chips" role="group" aria-label="Filter latest updates by category"><button type="button" aria-pressed={category === 'All'} className={`filter-chip${category === 'All' ? ' selected' : ''}`} onClick={() => setCategory('All')}>All updates</button>{updateCategories.map((item) => <button type="button" key={item} aria-pressed={category === item} className={`filter-chip${category === item ? ' selected' : ''}`} onClick={() => setCategory(item)}>{item}</button>)}</div><span className="journal-count">{filtered.length} {filtered.length === 1 ? 'NOTE' : 'NOTES'}</span></div>
-        <div className="journal-highlight"><div><span className="eyebrow">MOST RECENT / HIGHLIGHT</span><span className="journal-highlight-title">{filtered.length ? 'Latest entry' : 'Waiting for the first entry'}</span></div><span className="journal-highlight-copy">{filtered.length ? 'The newest documented activity is highlighted first below.' : 'No activity has been added yet. This journal will grow with real project work.'}</span></div>
-        <UpdateList items={filtered} />
-        <div className="journal-edit-note"><span>MAINTAINED LOCALLY / src/data/updates.ts</span><p>Add a verified update to the data file; the home preview and this journal sort from the same source.</p></div>
-      </section>
-    </>
-  )
-}
-
 export function AboutPage() {
   return (
     <>
       <PageMeta title="About" description="About Narayan Prasad, an Electronics and Communication Engineering student exploring embedded systems, VLSI, IoT, and practical engineering." />
-      <section className="page-hero page-hero-paper about-hero"><div className="page-hero-inner"><div className="eyebrow">ABOUT / NARAYAN PRASAD</div><h1>Curious by<br /><em>construction.</em></h1><p>Electronics and Communication Engineering student, learning through circuits, code, prototypes, and research.</p><div className="page-hero-meta"><span>ECE / VLSI & EMBEDDED SYSTEMS</span><span>GREATER NOIDA, INDIA</span></div></div></section>
+      <section className="page-hero page-hero-paper about-hero"><div className="page-hero-inner"><div className="eyebrow">ABOUT / ME</div><h1>Curious by<br /><em>construction.</em></h1><p>Electronics and Communication Engineering student, learning through circuits, code, prototypes, and research.</p></div></section>
       <section className="about-body section-paper">
-        <div className="about-lead"><div className="section-index">01 — INTRODUCTION</div><h2>Hardware and software<br />are better <em>together.</em></h2></div>
+        <div className="about-lead"><div className="section-index">INTRODUCTION</div><h2>Hardware and software<br />are better <em>together.</em></h2></div>
         <div className="about-text"><p>{profile.about}</p><p>As a student, I’m building a foundation through hands-on experimentation and documented learning. I’m interested in the full path from sensing and circuit design through firmware, communication, and analysis.</p><div className="about-facts"><span><MapPin size={14} /> {profile.location}</span><span>{profile.education.period} / CURRENT STUDIES</span></div></div>
       </section>
-      <section className="section section-paper"><div className="section-inner"><SectionHeading index="02" eyebrow="AREAS OF FOCUS" title={<>Three ways to<br /><em>explore a system.</em></>} /><div className="interest-grid">{interests.map((interest, index) => <article className="interest-block" key={interest.title}><span className="interest-number">0{index + 1} / DOMAIN</span><h3>{interest.title}</h3><p>{interest.description}</p><ChipList items={interest.topics} /><div className="interest-project-links">{projects.filter((project) => project.interestCategory === interest.title).map((project) => <Link to={`/projects/${project.slug}`} key={project.slug}>{project.title}<ArrowUpRight size={13} /></Link>)}</div></article>)}</div></div></section>
-      <section className="education-section"><div className="section-inner education-layout"><div><SectionHeading index="03" eyebrow="EDUCATION" title={<>Learning the<br /><em>language of systems.</em></>} /></div><article className="education-card"><span className="eyebrow">2024 — 2028 / UNDERGRADUATE</span><h3>{profile.education.institution}</h3><p>{profile.education.degree}</p><p>{profile.education.discipline}<br />{profile.education.specialization}</p><span className="education-place"><MapPin size={14} /> {profile.education.location}</span></article></div></section>
-      <section className="section section-paper"><div className="section-inner"><SectionHeading index="04" eyebrow="TOOLS & METHODS" title={<>Skills in the<br /><em>workbench.</em></>} /><div className="skills-table">{skills.map((group) => <div className="skill-row" key={group.group}><h3>{group.group}</h3><ChipList items={group.items} /></div>)}</div></div></section>
-      <section className="section section-ink"><div className="section-inner"><SectionHeading index="05" eyebrow="MILESTONES" title={<>A record of<br /><em>recognition.</em></>} inverse /><AchievementList /></div></section>
+      <section className="education-section"><div className="section-inner education-layout"><div><SectionHeading eyebrow="EDUCATION" title={<>Learning the<br /><em>language of systems.</em></>} /></div><article className="education-card"><span className="eyebrow">2024 — 2028 / UNDERGRADUATE</span><h3>{profile.education.institution}</h3><p>{profile.education.degree}</p><p>{profile.education.discipline}<br />{profile.education.specialization}</p><span className="education-place"><MapPin size={14} /> {profile.education.location}</span></article></div></section>
+      <section className="section section-paper"><div className="section-inner"><SectionHeading  eyebrow="TOOLS & METHODS" title={<>Skills in the<br /><em>workbench.</em></>} /><div className="skills-table">{skills.map((group) => <div className="skill-row" key={group.group}><h3>{group.group}</h3><ChipList items={group.items} /></div>)}</div></div></section>
+      <section className="section section-ink"><div className="section-inner"><SectionHeading index="04" eyebrow="MILESTONES" title={<>A record of<br /><em>recognition.</em></>} inverse /><AchievementList /></div></section>
       <ContactCallout />
     </>
   )
@@ -621,9 +591,9 @@ export function ContactPage() {
   return (
     <>
       <PageMeta title="Contact" description="Contact Narayan Prasad about engineering projects, research, meetups, and collaboration." />
-      <section className="page-hero page-hero-ink contact-hero"><div className="page-hero-inner"><div className="eyebrow">CONTACT / OPEN CHANNEL</div><h1>Let’s make<br /><em>something work.</em></h1><p>Use the message form below, email me, or find me on LinkedIn and GitHub.</p><div className="page-hero-meta"><span>GREATER NOIDA, INDIA</span><span>FORM / EMAIL / SOCIALS</span></div></div></section>
+      <section className="page-hero page-hero-ink contact-hero"><div className="page-hero-inner"><h1>Let’s make<br /><em>something work.</em></h1><p>Use the message form below, email me, or find me on LinkedIn and GitHub.</p></div></section>
       <section className="contact-body">
-        <div className="contact-main"><span className="eyebrow">01 / SAY HELLO</span><h2>Good work starts<br />with a <em>conversation.</em></h2><p className="contact-copy">I’m interested in thoughtful conversations about embedded systems, electronics, research, and practical engineering projects.</p>
+        <div className="contact-main"><span className="eyebrow"> / SAY HELLO</span><h2>Good work starts<br />with a <em>conversation.</em></h2><p className="contact-copy">I’m interested in thoughtful conversations about embedded systems, electronics, research, and practical engineering projects.</p>
           <div className="contact-options">
             <div className="contact-option"><span>EMAIL</span>{email ? <><a href={`mailto:${email}`}>{email}<ArrowUpRight size={15} /></a><button type="button" onClick={copyEmail}><Copy size={14} /> Copy email</button></> : <p>Email address not provided.</p>}</div>
             <div className="contact-option"><span>LINKEDIN</span>{profile.contact.linkedin ? <a href={profile.contact.linkedin} target="_blank" rel="noreferrer">Open LinkedIn <ArrowUpRight size={15} /></a> : <p>Profile link not provided.</p>}</div>
@@ -633,7 +603,7 @@ export function ContactPage() {
         </div>
         <form className="contact-form" onSubmit={submitContactForm} aria-busy={formState.submitting}>
           <div className="contact-form-heading">
-            <span className="eyebrow">02 / SEND A MESSAGE</span>
+            <span className="eyebrow"> / SEND A MESSAGE</span>
             <p>Use the form to start a conversation about meeting or working together.</p>
             {formState.errors && <p role="alert">We couldn’t send your message. Please check the form and try again.</p>}
           </div>

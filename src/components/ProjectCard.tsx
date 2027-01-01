@@ -1,13 +1,11 @@
 import { ArrowUpRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Project } from '../data/types'
-import { ProjectVisual } from './ProjectVisual'
 
 export function ProjectCard({ project, index = 0 }: { project: Project; index?: number }) {
   return (
     <article className={`project-card project-card-${index % 3}`}>
       <Link to={`/projects/${project.slug}`} className="project-card-link" aria-label={`View ${project.title} project`}>
-        <ProjectVisual number={project.number} title={project.title} compact image={project.coverImage} />
         <div className="project-card-content">
           <div className="project-card-meta"><span>PROJECT / {project.number}</span><span>{project.category.split(' / ')[0]}</span></div>
           <h3>{project.title}</h3>

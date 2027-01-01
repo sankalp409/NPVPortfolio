@@ -1,11 +1,4 @@
 export type InterestCategory = 'Embedded/IoT' | 'Audio' | 'Miscellaneous'
-export type UpdateCategory =
-  | 'Project Progress'
-  | 'Research'
-  | 'Achievement'
-  | 'Experiment'
-  | 'Learning'
-  | 'General Update'
 
 export interface Project {
   id: string
@@ -51,18 +44,4 @@ export interface Project {
     quote?: string
     links?: { label: string; href?: string; note?: string }[]
   }[]
-}
-
-export interface Update {
-  id: string
-  title: string
-  date: string
-  category: UpdateCategory
-  summary: string
-  description?: string
-  relatedProject?: string
-  topics?: string[]
-  image?: { src: string; alt: string }
-  resource?: { label: string; href: string }
-  status?: string
 }
