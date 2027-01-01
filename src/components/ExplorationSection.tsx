@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { interests } from '../data/interests'
 import { projects } from '../data/projects'
@@ -14,6 +13,7 @@ type DeckDefinition = {
   number: string
   label: string
   speed: string
+  baseDuration: number
   recordLabel: string
 }
 
@@ -24,9 +24,9 @@ type Deck = DeckDefinition & {
 }
 
 const deckDefinitions: DeckDefinition[] = [
-  { id: 'embedded', category: 'Embedded/IoT', number: '01', label: 'EMBEDDED & IOT', speed: '33⅓ RPM', recordLabel: 'EMBEDDED & IOT' },
-  { id: 'audio', category: 'Audio', number: '02', label: 'AUDIO', speed: '33⅓ RPM', recordLabel: 'ANALOG' },
-  { id: 'robotics', category: 'Miscellaneous', number: '03', label: 'ROBOTICS & VLSI', speed: '45 RPM', recordLabel: 'ROBOTICS & VLSI' },
+  { id: 'embedded', category: 'Embedded/IoT', number: '01', label: 'EMBEDDED & IOT', speed: '33⅓', baseDuration: 8, recordLabel: 'EMBEDDED & IOT' },
+  { id: 'audio', category: 'Audio', number: '02', label: 'AUDIO', speed: '33⅓', baseDuration: 8, recordLabel: 'AUDIO' },
+  { id: 'robotics', category: 'Miscellaneous', number: '03', label: 'ROBOTICS & VLSI', speed: '45', baseDuration: 5.9, recordLabel: 'ROBOTICS & VLSI' },
 ]
 
 function getInterest(category: InterestCategory) {
@@ -45,60 +45,111 @@ const decks: Deck[] = deckDefinitions.map((definition) => {
   }
 })
 
-function TurntableArt({ deck }: { deck: Deck }) {
+function TurntableArt({ deck, pitch }: { deck: Deck; pitch: number }) {
+  const spinDuration = (deck.baseDuration / (1 + pitch / 100)).toFixed(2)
+  const plinthId = `plinth-${deck.id}`
+  const sheenId = `sheen-${deck.id}`
+  const dotPatternId = `dot-paper-${deck.id}`
+
   return (
-    <svg viewBox="0 0 320 320" role="img" aria-label={`${deck.label} turntable illustration`}>
-      <rect x="10" y="10" width="300" height="300" fill="none" stroke="#e0e0e0" />
-      <g fill="#f2f2f2" stroke="#666">
-        <circle cx="19" cy="19" r="3" />
-        <circle cx="301" cy="19" r="3" />
-        <circle cx="19" cy="301" r="3" />
-        <circle cx="301" cy="301" r="3" />
+    <svg viewBox="0 0 360 270" role="img" aria-label={`${deck.label} turntable illustration`}>
+      <defs>
+        <linearGradient id={plinthId} x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#fff" />
+          <stop offset="1" stopColor="#f5f5f5" />
+        </linearGradient>
+        <linearGradient id={sheenId} x1="0" y1="0" x2="1" y2="1">
+          <stop stopColor="#fff" stopOpacity=".14" />
+          <stop offset=".5" stopColor="#fff" stopOpacity="0" />
+          <stop offset="1" stopColor="#fff" stopOpacity=".12" />
+        </linearGradient>
+        {deck.id === 'robotics' && (
+          <pattern id={dotPatternId} width="5" height="5" patternUnits="userSpaceOnUse">
+            <rect width="5" height="5" fill="#e6e6e6" />
+            <circle cx="1.2" cy="1.2" r=".55" fill="#b5b5b5" />
+          </pattern>
+        )}
+      </defs>
+      <rect width="360" height="270" rx="3" fill={`url(#${plinthId})`} />
+      <rect x="7" y="7" width="346" height="256" rx="2" fill="none" stroke="#e5e5e5" />
+      <g fill="#e5e5e5" stroke="#888" strokeWidth=".9">
+        <circle cx="16" cy="16" r="2.5" /><circle cx="344" cy="16" r="2.5" />
+        <circle cx="16" cy="254" r="2.5" /><circle cx="344" cy="254" r="2.5" />
       </g>
-      <circle cx="140" cy="162" r="120" fill="#ececec" stroke="#999" strokeWidth="1.2" />
-      <circle cx="140" cy="162" r="115.5" fill="none" stroke="#555" strokeWidth="1.6" strokeDasharray="1.3 5.2" opacity=".5" />
-      <g className="exploration-vinyl-rotor">
-        <circle cx="140" cy="162" r="110" fill="#111" stroke="#282828" />
-        <g fill="none" stroke="#333" strokeWidth=".75">
-          {[104, 97, 90, 83, 76, 69, 62, 55, 49].map((radius) => (
-            <circle key={radius} cx="140" cy="162" r={radius} />
+      <circle cx="142" cy="135" r="116" fill="#d4d4d4" stroke="#9a9a9a" strokeWidth="1.2" />
+      <circle cx="142" cy="135" r="112" fill="none" stroke="#555" strokeWidth="1.5" strokeDasharray="1.3 4.8" opacity=".55" />
+      <g
+        className="exploration-vinyl-rotor"
+        style={{ '--spin-duration': `${spinDuration}s` } as CSSProperties}
+      >
+        <circle cx="142" cy="135" r="108" fill="#0a0a0a" stroke="#232323" />
+        <g fill="none" stroke="#292929" strokeWidth=".7">
+          {[103, 96, 89, 82, 75, 68, 61, 54, 47, 41].map((radius) => (
+            <circle key={radius} cx="142" cy="135" r={radius} />
           ))}
         </g>
         {deck.id === 'embedded' && (
-          <g fill="none" stroke="#fff" strokeOpacity=".24" strokeWidth="1.1">
-            <path d="M140 116V86l20-20V55M172 130l22-22h19M186 162h32l11 11M140 208v30l-20 18M105 194l-22 22H66M94 162H63l-12-12M110 128l-22-22V91" />
-            <circle cx="160" cy="55" r="2" /><circle cx="213" cy="108" r="2" /><circle cx="229" cy="173" r="2" />
+          <g fill="none" stroke="#fff" strokeOpacity=".16" strokeWidth="1.1">
+            <path d="M142 93V64l18-18m18 61 20-20h18m-28 48h32l10 10M142 177v29l-18 16m-18-57-20 20H68m28-50H64l-10-10" />
+            <circle cx="160" cy="46" r="2" /><circle cx="216" cy="87" r="2" /><circle cx="230" cy="145" r="2" />
           </g>
         )}
         {deck.id === 'audio' && (
-          <circle cx="140" cy="162" r="110" fill="none" stroke="#fff" strokeOpacity=".18" strokeWidth="14" strokeDasharray="35 150" />
-        )}
-        {deck.id === 'robotics' && (
-          <g fill="none" stroke="#fff" strokeOpacity=".22" strokeWidth="1.1">
-            <path d="M94 86h16V76h16v10h16V76h16v10h18M92 238q12-12 24 0t24 0t24 0t24 0" />
-            <path d="M140 54v12m0 192v12M32 162h12m192 0h12" />
+          <g fill="none" stroke="#fff" strokeOpacity=".12" strokeWidth=".9">
+            <circle cx="142" cy="135" r="72" strokeDasharray="18 8 6 10" />
+            <path d="M80 86a78 78 0 0 1 124 0M204 184a78 78 0 0 1-124 0" />
           </g>
         )}
-        <circle cx="140" cy="162" r="41" fill={deck.id === 'audio' ? '#111' : '#f7f7f7'} stroke={deck.id === 'audio' ? '#fff' : '#111'} />
-        <circle cx="140" cy="162" r="36" fill="none" stroke={deck.id === 'audio' ? '#fff' : '#111'} opacity=".55" />
-        <text x="140" y="146" textAnchor="middle" className="exploration-record-number">{deck.number}</text>
-        <text x="140" y="177" textAnchor="middle" className={`exploration-record-label${deck.id === 'audio' ? ' exploration-record-label-light' : ''}`}>
+        {deck.id === 'robotics' && (
+          <g fill="none" stroke="#fff" strokeOpacity=".14" strokeWidth="1">
+            <path d="M98 63h14v-8h14v8h14v-8h14v8h14m-84 144q12-10 24 0t24 0t24 0t24 0" />
+            <path d="M142 33v12m0 180v12M40 135h12m180 0h12" />
+          </g>
+        )}
+        <circle cx="142" cy="135" r="108" fill={`url(#${sheenId})`} />
+        <circle
+          cx="142"
+          cy="135"
+          r="36"
+          fill={deck.id === 'audio' ? '#111' : deck.id === 'robotics' ? `url(#${dotPatternId})` : '#f5f5f5'}
+          stroke={deck.id === 'audio' ? '#fff' : '#111'}
+          strokeWidth="1.2"
+        />
+        <circle cx="142" cy="135" r="32" fill="none" stroke={deck.id === 'audio' ? '#fff' : '#111'} opacity=".55" />
+        <text x="142" y="118" textAnchor="middle" className="exploration-record-number">{deck.number}</text>
+        <text
+          x="142"
+          y={deck.id === 'audio' ? '156' : '151'}
+          textAnchor="middle"
+          className={`exploration-record-label${deck.id === 'audio' ? ' exploration-record-label-light' : ''}`}
+        >
           {deck.recordLabel}
         </text>
       </g>
-      <circle cx="140" cy="162" r="4.5" fill="#111" />
-      <circle cx="140" cy="162" r="1.8" fill="#fff" />
-      <rect x="265" y="210" width="14" height="9" fill="#e5e5e5" stroke="#555" />
-      <g className="exploration-tonearm">
-        <line x1="272" y1="54" x2="272" y2="27" stroke="#4a4a4a" strokeWidth="3.2" />
-        <rect x="264" y="23" width="16" height="12" fill="#2b2b2b" stroke="#111" />
-        <line x1="272" y1="54" x2="272" y2="203" stroke="#333" strokeWidth="2.7" />
-        <rect x="266" y="201" width="12" height="18" fill="#111" />
-        <line x1="269" y1="206" x2="275" y2="206" stroke="#cfcfcf" strokeWidth=".8" />
-        <line x1="269" y1="211" x2="275" y2="211" stroke="#cfcfcf" strokeWidth=".8" />
-        <circle cx="272" cy="54" r="14" fill="#e8e8e8" stroke="#333" strokeWidth="1.2" />
-        <circle cx="272" cy="54" r="7.5" fill="#222" stroke="#111" />
-        <circle cx="272" cy="54" r="2.2" fill="#fff" />
+      <circle cx="142" cy="135" r="4.5" fill={deck.id === 'audio' ? '#fff' : '#111'} stroke={deck.id === 'audio' ? '#111' : '#c0c0c0'} />
+      <circle cx="142" cy="135" r="1.6" fill={deck.id === 'audio' ? '#111' : '#fff'} />
+      <g transform="translate(298 68)">
+        <circle r="21" fill="#e6e6e6" stroke="#8c8c8c" strokeWidth="1.2" />
+        <circle r="17" fill="none" stroke="#b8b8b8" strokeWidth=".8" />
+        <g transform="translate(0 114)">
+          <rect x="-8" y="-3" width="16" height="6" rx="1" fill="#dedede" stroke="#666" />
+          <rect x="-4" y="-5" width="8" height="3" fill="#b5b5b5" />
+        </g>
+        <g className="exploration-tonearm">
+          <rect x="-2.5" y="-14" width="5" height="14" fill="#525252" />
+          <rect x="-10" y="-30" width="20" height="16" rx="2" fill="#262626" stroke="#111" strokeWidth=".8" />
+          <line x1="-10" y1="-22" x2="10" y2="-22" stroke="#525252" strokeWidth=".8" />
+          <path d="M0 10v112l-6 12" fill="none" stroke="#222" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path d="M-.8 10v112l-5.8 11" fill="none" stroke="#6e6e6e" strokeWidth=".8" strokeLinecap="round" />
+          <g transform="translate(-6 140) rotate(18)">
+            <rect x="-5" y="-9" width="10" height="18" rx="1" fill="#111" />
+            <line x1="-2.5" y1="-4" x2="2.5" y2="-4" stroke="#e5e5e5" strokeWidth=".8" />
+            <circle cy="8" r="1.4" fill="#fff" />
+          </g>
+          <circle r="13" fill="#111" stroke="#3a3a3a" />
+          <circle r="9" fill="none" stroke="#737373" />
+          <circle r="2.2" fill="#d4d4d4" />
+        </g>
       </g>
     </svg>
   )
@@ -122,7 +173,7 @@ function ProjectBlock({
         </div>
         <div className="exploration-block-actions">
           <span className="exploration-block-count">{deck.projects.length} PROJECTS</span>
-          <button type="button" onClick={() => document.getElementById('exploration-decks')?.scrollIntoView({ behavior: 'smooth' })}>
+          <button type="button" onClick={() => document.getElementById('exploration-console')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
             ↑ BACK TO DECKS
           </button>
           <button type="button" onClick={onStop}>[ × STOP ]</button>
@@ -142,7 +193,6 @@ function ProjectBlock({
               </div>
               <div className="exploration-track-right">
                 <div className="exploration-track-badges">
-                  <span className="exploration-status-badge">{project.status ?? project.category}</span>
                   <span className="exploration-era-badge">{project.year ?? '—'}</span>
                 </div>
                 <span className="exploration-read-note">READ PROJECT →</span>
@@ -157,6 +207,7 @@ function ProjectBlock({
 
 export function ExplorationSection() {
   const [activeDecks, setActiveDecks] = useState<DeckId[]>([])
+  const [pitchValues, setPitchValues] = useState<Record<DeckId, number>>({ embedded: 0, audio: 0, robotics: 0 })
   const scrollTarget = useRef<DeckId | null>(null)
   const projectBlocks = useRef<Partial<Record<DeckId, HTMLDivElement | null>>>({})
 
@@ -185,6 +236,10 @@ export function ExplorationSection() {
     setActiveDecks(decks.map((deck) => deck.id))
   }
 
+  const setDeckPitch = (id: DeckId, pitch: number) => {
+    setPitchValues((current) => ({ ...current, [id]: pitch }))
+  }
+
   const allPlaying = activeDecks.length === decks.length
 
   return (
@@ -201,7 +256,7 @@ export function ExplorationSection() {
         </div>
         <div className="exploration-controls">
           <span className="exploration-active-pill" aria-live="polite">
-            {activeDecks.length} / {decks.length} DECKS SPINNING
+            {activeDecks.length} / {decks.length} DECKS
           </span>
           <button
             type="button"
@@ -209,64 +264,88 @@ export function ExplorationSection() {
             onClick={toggleAllDecks}
             aria-pressed={allPlaying}
           >
-            {allPlaying ? '■ STOP ALL' : 'RUN ALL'}
+            {allPlaying ? '[ ■ STOP ALL ]' : '[ ▶ RUN ALL ]'}
           </button>
         </div>
       </header>
 
-      <div className="exploration-deck-grid" id="exploration-decks">
+      <div className="exploration-console-showcase" id="exploration-console">
+        <div className="exploration-console-surface">
+          <div className="exploration-deck-grid">
+            {decks.map((deck) => {
+              const isPlaying = activeDecks.includes(deck.id)
+              const pitch = pitchValues[deck.id]
+              return (
+                <article className={`exploration-deck-card${isPlaying ? ' is-playing' : ''}`} data-deck={deck.id} key={deck.id}>
+                  <div className="exploration-mobile-shelf">
+                    <div className="exploration-turntable-anchor">
+                      <div className="exploration-plinth">
+                        <button
+                          type="button"
+                          className="exploration-turntable-stage"
+                          onClick={() => toggleDeck(deck.id)}
+                          aria-pressed={isPlaying}
+                          aria-label={`Start or stop Deck ${deck.number} ${deck.label} turntable`}
+                        >
+                          <TurntableArt deck={deck} pitch={pitch} />
+                        </button>
+                        <div className="exploration-control-strip">
+                          <div className="exploration-strip-left">
+                            <button type="button" onClick={() => toggleDeck(deck.id)}>
+                              {isPlaying ? '■ STOP' : '▶ START'}
+                            </button>
+                            <span className="exploration-status-led" aria-hidden="true" />
+                          </div>
+                          <div className="exploration-strip-right">
+                            <span className="exploration-spec-readout">NPV-TT{deck.number} · {deck.speed}</span>
+                            <label className="exploration-pitch-wrap" title="Pitch control (-8% to +8%)">
+                              <span className="sr-only">Pitch control for Deck {deck.number}</span>
+                              <input
+                                type="range"
+                                min="-8"
+                                max="8"
+                                step="1"
+                                value={pitch}
+                                aria-label={`Pitch slider for Deck ${deck.number}`}
+                                onChange={(event) => setDeckPitch(deck.id, Number(event.currentTarget.value))}
+                              />
+                              <span className="exploration-pitch-value">{pitch > 0 ? '+' : ''}{pitch}%</span>
+                            </label>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="exploration-plinth-bevel" aria-hidden="true" />
+                      <div className="exploration-isolation-feet" aria-hidden="true">
+                        <span><i /><i /></span><span><i /><i /></span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="exploration-mobile-shelf-edge" aria-hidden="true" />
+                </article>
+              )
+            })}
+          </div>
+        </div>
+        <div className="exploration-console-edge" aria-hidden="true" />
+      </div>
+
+      <div className="exploration-meta-grid">
         {decks.map((deck) => {
           const isPlaying = activeDecks.includes(deck.id)
           return (
-            <article className={`exploration-deck-card${isPlaying ? ' is-playing' : ''}`} data-deck={deck.id} key={deck.id}>
-              <div className="exploration-plinth">
-                <button
-                  type="button"
-                  className="exploration-turntable-stage"
-                  onClick={() => toggleDeck(deck.id)}
-                  aria-pressed={isPlaying}
-                  aria-label={`${isPlaying ? 'Stop' : 'Start'} ${deck.label} turntable`}
-                >
-                  <TurntableArt deck={deck} />
-                </button>
-                <div className="exploration-control-strip">
-                  <div className="exploration-strip-left">
-                    <button type="button" onClick={() => toggleDeck(deck.id)}>
-                      {isPlaying ? '■ STOP' : '▶ START'}
-                    </button>
-                    <span className="exploration-status-led" aria-hidden="true" />
-                  </div>
-                  <div className="exploration-strip-right">
-                    <span>NP-TT{deck.number} · {deck.speed}</span>
-                    <span className="exploration-pitch-slider" aria-hidden="true" />
-                  </div>
-                </div>
+            <article className={`exploration-meta-card${isPlaying ? ' is-playing' : ''}`} key={deck.id}>
+              <div className="exploration-meta-top">
+                <h3>{deck.number} / {deck.label}</h3>
+                <span>{isPlaying ? 'PLAYING' : 'STANDBY'} · {deck.projects.length}</span>
               </div>
-              <div className="exploration-deck-info">
-                <div className="exploration-deck-meta">
-                  <h3>{deck.number} / {deck.label}</h3>
-                  <span>{deck.projects.length} PROJECTS</span>
-                </div>
-                <p className="exploration-deck-description">{deck.description}</p>
-                <div className="exploration-tags">
-                  {deck.topics.map((topic) => <span key={topic}>{topic}</span>)}
-                </div>
-                <div className="exploration-deck-footer">
-                  <button type="button" onClick={() => toggleDeck(deck.id)}>
-                    {isPlaying ? 'Playing · Stop ×' : <>Explore work <ArrowUpRight size={14} /></>}
-                  </button>
-                </div>
+              <p>{deck.description}</p>
+              <div className="exploration-meta-tags">
+                {deck.topics.map((topic) => <span key={topic}>{topic}</span>)}
               </div>
             </article>
           )
         })}
       </div>
-
-      {activeDecks.length === 0 && (
-        <p className="exploration-whisper">
-          Click any white turntable deck above to spin it and load its projects below.
-        </p>
-      )}
 
       {activeDecks.length > 0 && (
         <div className="exploration-project-stack" aria-live="polite">
@@ -285,10 +364,6 @@ export function ExplorationSection() {
         </div>
       )}
 
-      <footer className="exploration-footer">
-        <span>TOTAL ARCHIVE: {projects.length} PROJECTS · {decks.length} WHITE TURNTABLE DECKS</span>
-        <Link to="/projects">BROWSE ALL PROJECTS <ArrowUpRight size={14} /></Link>
-      </footer>
     </section>
   )
 }

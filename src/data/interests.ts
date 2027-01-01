@@ -14,8 +14,8 @@ export const interests: {
   {
     title: 'Audio',
     description:
-      'Audio electronics, signal conditioning, analog circuits, sound-related engineering, and cochlear-device research.',
-    topics: ['Analog circuits', 'Signal conditioning', 'Cochlear-device research'],
+      'Audio electronics, signal conditioning, analog circuits, and sound-related engineering.',
+    topics: ['Analog circuits', 'Signal conditioning', 'Audio systems'],
   },
   {
     title: 'Miscellaneous',
