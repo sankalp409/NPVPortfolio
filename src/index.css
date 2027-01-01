@@ -59,7 +59,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .skip-link { position: fixed; z-index: 100; top: 8px; left: 8px; padding: 10px 14px; background: var(--orange); color: white; transform: translateY(-150%); }
 .skip-link:focus { transform: translateY(0); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-.mono-note, .eyebrow, .section-index, .visual-topline, .visual-coordinates, .hero-art-label, .hero-art-footer, .hero-caption, .hero-bottomline, .page-hero-meta, .achievement-type, .achievement-date, .case-sidebar-block > span, .case-breadcrumb, .case-status, .spec-table dt, .contact-option > span, .callout-index { font-family: var(--mono); letter-spacing: .035em; text-transform: uppercase; }
+.mono-note, .eyebrow, .section-index, .visual-topline, .visual-coordinates, .hero-art-label, .achievement-type, .achievement-date, .case-sidebar-block > span, .case-breadcrumb, .case-status, .spec-table dt, .contact-option > span, .callout-index { font-family: var(--mono); letter-spacing: .035em; text-transform: uppercase; }
 .eyebrow { display: flex; align-items: center; gap: 9px; font-size: 11px; line-height: 1.5; letter-spacing: .11em; }
 .live-dot, .status-label i { display: inline-block; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
 .mono-note { display: block; font-size: 10px; line-height: 1.7; color: var(--muted); }
@@ -124,15 +124,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .hero-portrait-placeholder { flex-direction: column; align-items: center; justify-content: center; gap: 11px; background: repeating-linear-gradient(135deg, #1d1d1d 0 1px, #242424 1px 5px); color: #ffffff; text-align: center; }
 .hero-portrait-placeholder strong { font: 400 clamp(74px, 10vw, 130px)/.8 var(--display); }
 .hero-portrait-placeholder span { font: 8px var(--mono); letter-spacing: .12em; }
-.hero-coordinates { position: absolute; top: 32px; right: 34px; color: #c1c1bb; font-size: 10px; display: grid; gap: 4px; text-align: right; }
-.hero-art-footer { position: absolute; bottom: 29px; left: 31px; right: 31px; display: flex; justify-content: space-between; color: #c7c7c1; font-size: 9px; }
 .hero-orbit { position: absolute; z-index: 3; width: 124px; height: 124px; right: 55px; bottom: 70px; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; display: grid; place-items: center; color: #ffffff; font: 9px var(--mono); letter-spacing: .08em; }
 .hero-orbit::before, .hero-orbit::after { content: ""; position: absolute; border: 1px solid rgba(255,255,255,.22); border-radius: 50%; }
 .hero-orbit::before { inset: 12px; }.hero-orbit::after { width: 7px; height: 7px; border: 0; background: var(--orange); top: 7px; left: 24px; }
-.hero-caption { display: flex; justify-content: space-between; padding-top: 11px; color: #c7c7c1; font-size: 9px; }
-.hero-bottomline { border-top: 1px solid var(--line-light); margin-top: 35px; min-height: 54px; display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #d0d0ca; font-size: 9px; }
-.hero-bottomline span { display: inline-flex; align-items: center; gap: 7px; }
-.hero-bottomline svg { color: var(--orange); }
 
 .section { padding: 100px max(5.2vw, calc((100vw - 1400px)/2)); }
 .section-paper { background: var(--paper); color: var(--ink); }
@@ -167,7 +161,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .tag { display: inline-block; border: 1px solid rgba(27,27,25,.28); padding: 6px 8px; font: 11px/1.35 var(--mono); color: #40403a; }
 .status-label { display: inline-flex; align-items: center; gap: 7px; font: 10px var(--mono); color: #454540; }
 .status-label i { width: 6px; height: 6px; }
-.interest-label { color: var(--muted); font: 10px var(--mono); }
 .text-link { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-size: 12px; font-weight: 600; }
 .text-link svg { transition: transform .2s ease; }
 .text-link:hover svg { transform: translate(2px,-2px); }
@@ -196,9 +189,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .contact-callout > p { position: relative; z-index: 1; color: #d0d0ca; font-size: 14px; }
 .button-light { margin-top: 22px; background: var(--cream); color: var(--ink); }
 .button-light:hover { background: var(--paper); }
-.callout-mark { position: absolute; z-index: 1; right: max(5.2vw, calc((100vw - 1400px)/2)); bottom: 30px; border: 1px solid var(--line-light); padding: 8px 10px; font: 16px var(--display); }
-.callout-mark span { font: 8px var(--mono); }
-
 .page-hero { position: relative; overflow: hidden; padding: 92px max(5.2vw, calc((100vw - 1400px)/2)) 30px; }
 .page-hero-paper { background: var(--paper); color: var(--ink); }
 .page-hero-ink { background: var(--ink); color: var(--cream); }
@@ -209,8 +199,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .page-hero h1 em { font-size: .8em; text-transform: none; letter-spacing: -.045em; }
 .page-hero-inner > p { max-width: 555px; margin: 24px 0 34px; color: #393934; font-size: 16px; line-height: 1.8; }
 .page-hero-ink .page-hero-inner > p { color: #d0d0ca; }
-.page-hero-meta { min-height: 47px; display: flex; justify-content: space-between; align-items: center; gap: 16px; border-top: 1px solid var(--line); color: #454540; font-size: 10px; }
-.page-hero-ink .page-hero-meta { border-color: var(--line-light); color: #d0d0ca; }
 .case-hero { padding: 33px max(5.2vw, calc((100vw - 1400px)/2)) 40px; background: var(--paper); }
 .case-breadcrumb { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 10px; }
 .case-breadcrumb a { display: inline-flex; align-items: center; gap: 7px; }
@@ -331,8 +319,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .contact-form-submit-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .contact-form-submit-row > .button { justify-self: start; }
 .contact-form-success { display: inline-flex; align-items: center; gap: 5px; color: #15803d; font-size: 12px; line-height: 1.4; font-weight: 600; }
-.contact-form-unavailable { margin: -5px 0 0; color: var(--muted); font-size: 11px; line-height: 1.6; }
-
 @media (min-width: 1500px) {
   .hero-section, .section, .page-hero, .case-hero, .education-section, .contact-callout, .site-header { padding-left: max(5.2vw, calc((100vw - 1400px)/2)); padding-right: max(5.2vw, calc((100vw - 1400px)/2)); }
 }
@@ -340,7 +326,6 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .hero-grid { grid-template-columns: 1fr .9fr; gap: 20px; min-height: 520px; }
   .hero-copy h1 { font-size: clamp(82px, 13vw, 140px); }
   .hero-art { min-height: 400px; }
-  .hero-bottomline span:nth-child(2) { display: none; }
   .section { padding-top: 75px; padding-bottom: 75px; }
   .project-visual.compact { min-height: 220px; }
   .case-content { gap: 5vw; grid-template-columns: 180px minmax(0,1fr); }
@@ -373,11 +358,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .hero-art { min-height: min(390px, 95vw); }
   .hero-oscilloscope { inset: 54px 17px 48px; }
   .hero-art-label { top: 27px; left: 26px; }
-  .hero-art-footer { left: 25px; right: 25px; bottom: 25px; font-size: 8px; }
   .hero-orbit { width: 91px; height: 91px; right: 40px; bottom: 62px; font-size: 8px; }
-  .hero-bottomline { flex-wrap: wrap; margin-top: 25px; min-height: 47px; padding: 10px 0; font-size: 9px; }
-  .hero-bottomline span:nth-child(2) { width: 100%; order: 3; }
-  .hero-bottomline span:last-child { margin-left: auto; }
   .section { padding: 62px 20px; }
   .section-intro-row { display: block; margin-bottom: 28px; }
   .section-heading h2 { font-size: clamp(48px, 14vw, 74px); }
@@ -393,12 +374,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
   .contact-callout { min-height: 330px; padding: 55px 20px; }
   .contact-callout h2 { font-size: clamp(32px, 12vw, 58px); }
   .contact-callout::after { right: -15px; bottom: -55px; font-size: 220px; }
-  .callout-mark { right: 20px; bottom: 18px; }
   .page-hero { padding: 58px 20px 23px; }
   .page-hero .eyebrow { margin-bottom: 29px; }
   .page-hero h1 { font-size: clamp(68px, 20vw, 112px); }
   .page-hero-inner > p { margin: 20px 0 27px; font-size: 14px; }
-  .page-hero-meta { font-size: 9px; min-height: 43px; }
   .case-hero { padding: 25px 20px 27px; }
   .case-title-row { display: block; margin: 50px 0 24px; }
   .case-title-row h1 { font-size: clamp(38px, 12.2vw, 52px); overflow-wrap: anywhere; }

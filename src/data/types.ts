@@ -9,7 +9,6 @@ export interface Project {
   interestCategory: InterestCategory
   shortDescription: string
   overview: string
-  featured: boolean
   status?: string
   year?: string
   caseStudyHeading?: string

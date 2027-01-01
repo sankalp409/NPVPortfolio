@@ -1,7 +1,5 @@
 export const profile = {
   name: 'Narayan Prasad',
-  role: 'Electronics & Communication Engineering Student',
-  disciplines: ['Electronics Engineering', 'Embedded Systems', 'IoT'],
   portraitPath: undefined as string | undefined,
   location: 'Greater Noida, India',
   introduction:
@@ -15,7 +13,6 @@ export const profile = {
     discipline: 'Electronics and Communication Engineering',
     specialization: 'VLSI Design & Embedded Systems',
     period: '2024–2028',
-    cgpa: undefined as string | undefined,
   },
   contact: {
     email: 'narayanprasad032@gmail.com',

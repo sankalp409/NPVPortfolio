@@ -11,7 +11,6 @@ export const projects: Project[] = [
     shortDescription: 'A small DIY project to make everyday computer interaction easier.',
     overview: 'A small DIY project to make everyday computer interaction easier.',
     caseStudyHeading: 'Apna Dost – Building My Own Custom Mechanical Macropad',
-    featured: true,
     technologies: ['RP2040-Zero', 'QMK', 'USB HID', '1N4148 diodes', 'EC11 encoder', 'SSD1306 OLED', 'NeoPixel', 'EasyEDA', 'Tinkercad'],
     hardware: ['RP2040-Zero', '3 mechanical switches', '1N4148 diodes', 'EC11 rotary encoder', '0.96-inch SSD1306 OLED', 'Onboard NeoPixel and external RGB LED', 'Zero PCB', 'Wooden base'],
     software: ['QMK Firmware', 'EasyEDA', 'Tinkercad'],
@@ -202,7 +201,6 @@ export const projects: Project[] = [
     shortDescription: 'A DIY analogue audio project combining operational amplifiers, active signal filtering and practical experimentation to build a dedicated bass channel.',
     overview: 'A DIY analogue audio project combining operational amplifiers, active signal filtering and practical experimentation to build a dedicated bass channel.',
     caseStudyHeading: 'NE5532 Active Low-Pass Filter – Bringing Real Bass to My Hostel Desk Setup',
-    featured: true,
     technologies: ['NE5532', 'Sallen-Key', 'Active low-pass filter', 'TDA2030', 'EasyEDA', 'DSO', '12V SMPS'],
     hardware: ['NE5532 dual op-amp', 'Resistors and capacitors', 'Decoupling capacitors', 'TDA2030 mono amplifier board', '4-inch, 4-ohm woofer', '12V, 3A SMPS adapter', 'Perfboard (Zero PCB)'],
     software: ['EasyEDA', 'Digital Storage Oscilloscope (DSO)', 'Digital multimeter'],
@@ -470,7 +468,6 @@ export const projects: Project[] = [
     overview:
       'A 12V solar charge controller concept for a 100W solar panel and 12V, 80Ah battery, built around an LM358, parallel IRFZ44N MOSFETs, and an analogue voltage-control circuit.',
     caseStudyHeading: 'Designing an Analog Solar Charge Controller – High-Current Power Management Without a Microcontroller',
-    featured: true,
     technologies: ['LM358', 'IRFZ44N MOSFETs', 'Analogue voltage control', 'Power electronics', 'Thermal management'],
     hardware: ['LM358 dual op-amp', '2× IRFZ44N MOSFETs', '1N4733A Zener diode', 'MBR10100 Schottky diode', '10kΩ potentiometer', 'Heatsinks', 'Fuse and status LEDs'],
     caseStudy: [
@@ -625,7 +622,6 @@ export const projects: Project[] = [
     shortDescription: 'Bringing real-time soil intelligence, environmental monitoring and accessible AI-assisted agricultural recommendations closer to Indian farmers.',
     overview: 'Bringing real-time soil intelligence, environmental monitoring and accessible AI-assisted agricultural recommendations closer to Indian farmers.',
     caseStudyHeading: '🌱 KhetMitra – AI-Driven IoT Crop Recommendation & Smart Farming System',
-    featured: true,
     technologies: ['ESP32 / ESP32-S3', '7-in-1 RS485 Soil Sensor', 'Modbus RTU', 'Environmental Monitoring', 'Cloud Backend', 'LLM-Based AI', 'Arduino IDE'],
     hardware: ['ESP32 / ESP32-S3', '7-in-1 industrial RS485 soil sensor', 'Environmental sensors', 'SIM / GSM module', 'Distributed sensor nodes'],
     software: ['Embedded C/C++', 'Arduino IDE', 'Modbus RTU', 'Render', 'Vercel', 'Mobile application'],
@@ -987,7 +983,6 @@ export const projects: Project[] = [
     overview:
       'A personal embedded systems project evolving from an Arduino-based GPS tracking prototype in 2021 to an ESP32 and 4G-enabled vehicle monitoring and rider safety concept in 2022.',
     caseStudyHeading: 'Vehicle Tracking & Accident Alert System – An Early Experiment in Smart Vehicle Safety',
-    featured: false,
     year: '2021–2022',
     technologies: ['Arduino', 'ESP32', 'GPS', 'GSM / 4G', 'Cloud connectivity', 'Embedded C/C++'],
     hardware: ['NEO-6M GPS module', 'SIM800L GSM module', 'SIMCom A7630C 4G module', 'SD card storage', 'Helmet-integrated microphone', 'SOS trigger button'],
@@ -1281,7 +1276,6 @@ export const projects: Project[] = [
     overview:
       'A school-era robotics project developed to explore how remotely operated robotic platforms could assist in identifying, documenting, and marking potentially hazardous areas while reducing the need for direct human exposure.',
     caseStudyHeading: 'Landmine Detection Robot (V1 & V2) – Remote Reconnaissance & Hazard Marking',
-    featured: true,
     technologies: ['Arduino Uno', 'Embedded C/C++', 'Robotics', 'FPV', 'GPS', 'Remote control', 'Mechatronics'],
     hardware: ['Arduino Uno', 'FlySky CT6B', 'FPV camera', 'GPS module', 'DC motors and wheels', 'Wooden base (V1)', 'Metal chassis (V2)'],
     software: ['Arduino IDE', 'Embedded C/C++', 'Hardware prototyping and testing'],
@@ -1522,7 +1516,6 @@ export const projects: Project[] = [
     overview:
       'Exploring Raspberry Pi, Embedded Linux, sensor interfacing, and cloud-connected applications through school-level experimentation and academic Embedded Systems Lab projects.',
     caseStudyHeading: 'Raspberry Pi – Embedded Linux & IoT Exploration',
-    featured: false,
     technologies: ['Raspberry Pi', 'Raspberry Pi OS', 'Embedded Linux', 'GPIO', 'ThingSpeak', 'Blynk IoT', 'RP2040'],
     hardware: ['Raspberry Pi', 'Distance Sensor', 'Fire Sensor Module', 'IR Sensor Module', 'Raspberry Pi Pico (RP2040)'],
     software: ['Raspberry Pi OS', 'Python / Embedded Scripting', 'ThingSpeak', 'Blynk IoT'],
@@ -1657,7 +1650,6 @@ export const projects: Project[] = [
     overview:
       'A school-level group project built at our Atal Tinkering Lab (ATL), introducing me to quadcopter hardware and flight systems.',
     caseStudyHeading: 'KK2-Based Quadcopter – My First Hands-On Experience with Drones',
-    featured: false,
     technologies: ['KK2 Flight Controller', '400 KV Brushless Motors', 'Radio Control', 'Quadcopter'],
     hardware: ['KK2 Flight Controller', '400 KV Brushless Motors', 'ESCs', 'Propellers', 'FlySky CT6B Transmitter and Receiver', 'Quadcopter frame', 'Battery'],
     caseStudy: [
@@ -1723,7 +1715,6 @@ export const projects: Project[] = [
     overview:
       'An individual school-era project exploring two different approaches to remote home automation: telephone-based DTMF control and Wi-Fi-based IoT.',
     caseStudyHeading: 'ESP32 & DTMF-Based Home Automation – Controlling Appliances With and Without the Internet',
-    featured: false,
     technologies: ['Arduino', 'DTMF', 'ESP32', 'Blynk IoT', 'Wi-Fi', 'Embedded C/C++'],
     hardware: ['Arduino Microcontroller', 'DTMF Decoder IC', 'Mobile Phone', 'ESP32 Development Board', '4-Channel Relay Module'],
     software: ['Arduino IDE', 'Embedded C/C++', 'Blynk IoT Platform'],
@@ -1876,7 +1867,6 @@ export const projects: Project[] = [
     overview:
       'A compact, DIY logarithmic audio level indicator built using the LM3915 display driver IC, assembled on a Zero PCB and integrated into an existing amplifier. The circuit supports both Dot and Bar display modes, with PCB design files and Gerber files available on GitHub.',
     caseStudyHeading: 'LM3915-Based 5-LED Audio VU Meter – A DIY Amplifier Upgrade',
-    featured: false,
     technologies: ['LM3915', 'Analogue audio electronics', 'Logarithmic audio-level indication', 'LED display', 'PCB design'],
     hardware: ['LM3915 logarithmic Dot/Bar display driver IC', 'Passive input conditioning components', 'Reference voltage and LED current-setting resistors', 'Capacitors', 'Zero PCB', 'Existing audio amplifier'],
     software: ['Circuit design and PCB layout', 'Gerber file generation', 'Open-source hardware documentation'],
@@ -2055,7 +2045,6 @@ export const projects: Project[] = [
     overview:
       'Exploring digital logic design and hardware description languages through Verilog HDL coding, testbench development, and simulation-based verification using EDA Playground.',
     caseStudyHeading: 'Digital Logic Design & Verification in Verilog HDL – Building My VLSI Foundation',
-    featured: false,
     technologies: ['Verilog HDL', 'EDA Playground', 'RTL coding', 'Testbenches', 'Waveform analysis'],
     software: ['EDA Playground', 'Verilog HDL', 'Waveform viewer'],
     caseStudy: [

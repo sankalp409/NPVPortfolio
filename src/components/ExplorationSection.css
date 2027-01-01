@@ -226,7 +226,6 @@
 .exploration-meta-grid { display: grid; grid-template-columns: 1fr; gap: 32px; margin-top: 22px; }
 .exploration-meta-card { display: flex; min-width: 0; flex-direction: column; }
 .exploration-meta-top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.exploration-meta-title,
 .exploration-meta-top h3 {
   margin: 0;
   color: var(--exploration-ink);

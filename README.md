@@ -1,6 +1,6 @@
 # Narayan Prasad — Engineering Portfolio
 
-A frontend-only portfolio built with React, TypeScript, Vite, Tailwind CSS, React Router, and Lucide icons. It has no backend, CMS, contact form, or external database.
+A frontend-only portfolio built with React, TypeScript, Vite, Tailwind CSS, React Router, and Lucide icons. It has no custom backend, CMS, or external database; its contact form submits through Formspree.
 
 ## Editing content with Lovable
 
