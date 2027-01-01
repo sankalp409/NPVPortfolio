@@ -7,7 +7,7 @@ A frontend-only portfolio built with React, TypeScript, Vite, Tailwind CSS, Reac
 Portfolio copy and lists are kept in `src/data/`:
 
 - `profile.ts` — name, introduction, education, location, and confirmed contact links.
-- `projects.ts` — project detail content; projects appear in the home page's exploration decks and their slug routes.
+- `projects.ts` — project detail content and fieldnote-card metadata; projects appear in the home page's exploration decks and their slug routes.
 - `interests.ts` — exactly three technical-interest groupings.
 - `skills.ts` — grouped skills without proficiency claims.
 - `achievements.ts` — competition and technical milestones.

@@ -1,14 +1,15 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from 'react'
 import { useForm } from '@formspree/react'
 import { ArrowDown, ArrowLeft, ArrowUpRight, Check, Copy, ExternalLink, MapPin } from 'lucide-react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useOutletContext, useParams } from 'react-router-dom'
+import { FieldnoteCard } from './components/FieldnoteCard'
 import { ExplorationSection } from './components/ExplorationSection'
 import { ProjectVisual } from './components/ProjectVisual'
 import { achievements } from './data/achievements'
 import { profile } from './data/profile'
 import { projects } from './data/projects'
 import { skills } from './data/skills'
-import type { Project } from './data/types'
+import type { ExplorationDeckId, Project } from './data/types'
 
 function PageMeta({ title, description }: { title: string; description: string }) {
   useEffect(() => {
@@ -53,6 +54,11 @@ function ContactCallout() {
 }
 
 export function HomePage() {
+  const { activeDecks, setActiveDecks } = useOutletContext<{
+    activeDecks: ExplorationDeckId[]
+    setActiveDecks: Dispatch<SetStateAction<ExplorationDeckId[]>>
+  }>()
+
   return (
     <>
       <PageMeta title="Engineering Portfolio" description={profile.introduction} />
@@ -101,7 +107,7 @@ export function HomePage() {
         </div>
        
       </section>
-      <ExplorationSection />
+      <ExplorationSection activeDecks={activeDecks} setActiveDecks={setActiveDecks} />
       <section className="section section-paper">
         <div className="section-inner about-intro">
           <h2>ABOUT</h2>
@@ -175,7 +181,8 @@ function ProjectCaseStudy({ project }: { project: Project }) {
       <section className={`case-hero${project.caseStudy?.length ? ' case-hero-fulltext' : ''}`}>
         <div className="case-breadcrumb"><Link to="/"><ArrowLeft size={14} /> HOME</Link><span>PROJECT / {project.number}</span></div>
         <div className="case-title-row"><div><div className="eyebrow">{project.category} / {project.interestCategory}</div><h1>{project.caseStudyHeading ?? project.title}</h1><p>{project.overview}</p></div><div className="case-status">{project.status && <span className="status-label"><i />{project.status}</span>}<span>{project.year ?? 'ENGINEERING NOTE'}</span></div></div>
-        <ProjectVisual number={project.number} title={project.title} image={project.coverImage} />
+        {project.coverImage && <ProjectVisual number={project.number} title={project.title} image={project.coverImage} />}
+        <FieldnoteCard project={project} />
       </section>
       <div className="case-content">
         <aside className="case-sidebar"><span className="eyebrow">CASE FILE / {project.number}</span><div className="case-sidebar-block"><span>INTEREST</span><b>{project.interestCategory}</b></div>{project.year && <div className="case-sidebar-block"><span>YEAR</span><b>{project.year}</b></div>}<div className="case-sidebar-block"><span>TECHNOLOGIES</span><ChipList items={project.technologies} /></div><Link className="text-link" to="/"><ArrowLeft size={14} /> Back to home</Link></aside>

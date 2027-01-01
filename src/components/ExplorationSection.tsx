@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type Dispatch, type SetStateAction } from 'react'
 import { Link } from 'react-router-dom'
 import { interests } from '../data/interests'
 import { projects } from '../data/projects'
-import type { InterestCategory, Project } from '../data/types'
+import type { ExplorationDeckId, InterestCategory, Project } from '../data/types'
 import './ExplorationSection.css'
 
-type DeckId = 'embedded' | 'audio' | 'robotics'
+type DeckId = ExplorationDeckId
 
 type DeckDefinition = {
   id: DeckId
@@ -205,8 +205,13 @@ function ProjectBlock({
   )
 }
 
-export function ExplorationSection() {
-  const [activeDecks, setActiveDecks] = useState<DeckId[]>([])
+export function ExplorationSection({
+  activeDecks,
+  setActiveDecks,
+}: {
+  activeDecks: DeckId[]
+  setActiveDecks: Dispatch<SetStateAction<DeckId[]>>
+}) {
   const [pitchValues, setPitchValues] = useState<Record<DeckId, number>>({ embedded: 0, audio: 0, robotics: 0 })
   const scrollTarget = useRef<DeckId | null>(null)
   const projectBlocks = useRef<Partial<Record<DeckId, HTMLDivElement | null>>>({})
@@ -219,10 +224,10 @@ export function ExplorationSection() {
     }
   }, [activeDecks])
 
-  const toggleDeck = (id: DeckId) => {
+  const toggleDeck = (id: DeckId, scrollToProjects = false) => {
     setActiveDecks((current) => {
       if (current.includes(id)) return current.filter((activeId) => activeId !== id)
-      scrollTarget.current = id
+      if (scrollToProjects) scrollTarget.current = id
       return [...current, id]
     })
   }
@@ -232,7 +237,6 @@ export function ExplorationSection() {
       setActiveDecks([])
       return
     }
-    scrollTarget.current = decks[0].id
     setActiveDecks(decks.map((deck) => deck.id))
   }
 
@@ -283,7 +287,7 @@ export function ExplorationSection() {
                         <button
                           type="button"
                           className="exploration-turntable-stage"
-                          onClick={() => toggleDeck(deck.id)}
+                          onClick={() => toggleDeck(deck.id, true)}
                           aria-pressed={isPlaying}
                           aria-label={`Start or stop Deck ${deck.number} ${deck.label} turntable`}
                         >

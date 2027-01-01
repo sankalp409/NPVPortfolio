@@ -1,9 +1,19 @@
 export type InterestCategory = 'Embedded/IoT' | 'Audio' | 'Miscellaneous'
+export type ExplorationDeckId = 'embedded' | 'audio' | 'robotics'
+export type FieldnoteGraphic = 'macropad' | 'filter' | 'soil' | 'solar' | 'rover' | 'audio' | 'tracking' | 'drone' | 'automation' | 'raspberry-pi' | 'verilog'
+
+export interface Fieldnote {
+  number: string
+  title: string
+  caption: string
+  graphic: FieldnoteGraphic
+}
 
 export interface Project {
   id: string
   slug: string
   number: string
+  fieldnote: Fieldnote
   title: string
   category: string
   interestCategory: InterestCategory

@@ -1,16 +1,19 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Menu, Moon, Sun, X } from 'lucide-react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
 import { ListenPlayer } from './ListenPlayer'
+import type { ExplorationDeckId } from '../data/types'
 
 const links = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/about', label: 'About' },
-  { to: '/contact', label: 'Contact' },
+  { to: '/', label: 'Home', end: true, sectionLink: false },
+  { to: '/about', label: 'About', sectionLink: false },
+  { to: '/#exploration-title', label: 'Project', sectionLink: true },
+  { to: '/contact', label: 'Contact', sectionLink: false },
 ]
 
 export function SiteShell() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const [activeDecks, setActiveDecks] = useState<ExplorationDeckId[]>([])
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     try {
       return window.localStorage.getItem('npv-theme') === 'dark' ? 'dark' : 'light'
@@ -20,6 +23,8 @@ export function SiteShell() {
     }
   })
   const location = useLocation()
+  const navigationType = useNavigationType()
+  const scrollPositions = useRef(new Map<string, number>())
   const closeMenu = () => setMenuOpen(false)
 
   useLayoutEffect(() => {
@@ -31,11 +36,17 @@ export function SiteShell() {
     }
   }, [theme])
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    const saveScrollPosition = () => scrollPositions.current.set(location.key, window.scrollY)
+    window.addEventListener('scroll', saveScrollPosition, { passive: true })
+
     const target = location.hash ? document.getElementById(location.hash.slice(1)) : null
     if (target) target.scrollIntoView()
+    else if (navigationType === 'POP') window.scrollTo(0, scrollPositions.current.get(location.key) ?? 0)
     else window.scrollTo(0, 0)
-  }, [location.hash, location.pathname])
+
+    return () => window.removeEventListener('scroll', saveScrollPosition)
+  }, [location.hash, location.key, location.pathname, navigationType])
 
   return (
     <>
@@ -63,15 +74,23 @@ export function SiteShell() {
               {theme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />}
               <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
             </button>
-            {links.map(({ to, label, end }, index) => (
-              <NavLink key={to} to={to} end={end} onClick={closeMenu} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-                <span>{index + 1}.</span>
-                <span>{label}</span>
-              </NavLink>
-            ))}
+            {links.map(({ to, label, end, sectionLink }, index) => {
+              const content = (
+                <>
+                  <span>{index + 1}.</span>
+                  <span>{label}</span>
+                </>
+              )
+
+              return sectionLink
+                ? <Link key={to} to={to} onClick={closeMenu} className="nav-link">{content}</Link>
+                : <NavLink key={to} to={to} end={end} onClick={closeMenu} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>{content}</NavLink>
+            })}
           </nav>
         </header>
-        <main id="main" key={location.pathname}><Outlet /></main>
+        <main id="main" key={location.pathname}>
+          <Outlet context={{ activeDecks, setActiveDecks }} />
+        </main>
       </div>
     </>
   )
