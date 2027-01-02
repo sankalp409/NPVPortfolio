@@ -539,6 +539,39 @@ html[data-theme="custom"] .theme-layer .button:active {
   box-shadow: none !important;
   transition: none !important;
 }
+html[data-theme="custom"] .theme-layer .site-header .nav-theme-toggle,
+html[data-theme="custom"] .theme-layer .site-header .nav-theme-toggle:hover,
+html[data-theme="custom"] .theme-layer .site-header .nav-theme-toggle:focus,
+html[data-theme="custom"] .theme-layer .site-header .nav-theme-toggle:active {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html[data-theme="custom"] .theme-layer .site-header .nav-theme-toggle::before {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background-image: url("/images/backgrounds/img3.png");
+  background-position: center;
+  background-size: cover;
+  content: "";
+  filter: grayscale(100%) contrast(1.15) brightness(.68);
+  pointer-events: none;
+}
+html[data-theme="custom"] .theme-layer .site-header .nav-theme-toggle::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0,0,0,.38), rgba(0,0,0,.84));
+  content: "";
+  pointer-events: none;
+}
+html[data-theme="custom"] .theme-layer .site-header .nav-theme-toggle span {
+  position: relative;
+  z-index: 1;
+}
 @media (max-width: 680px) {
   html[data-theme="custom"] .theme-layer[data-page="projects"] .site-header .menu-toggle,
   html[data-theme="custom"] .theme-layer[data-page="projects"] .site-header .menu-toggle:hover,
@@ -558,6 +591,14 @@ html[data-theme="custom"] .theme-layer .exploration-era-badge {
 }
 html[data-theme="custom"] .theme-layer[data-page="projects"] .project-directory-card,
 html[data-theme="custom"] .theme-layer[data-page="projects"] .project-directory-card:hover {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html[data-theme="custom"] .theme-layer[data-page="projects"] .projects-filter,
+html[data-theme="custom"] .theme-layer[data-page="projects"] .projects-filter:hover,
+html[data-theme="custom"] .theme-layer[data-page="projects"] .projects-filter:focus,
+html[data-theme="custom"] .theme-layer[data-page="projects"] .projects-filter:active,
+html[data-theme="custom"] .theme-layer[data-page="projects"] .projects-filter.is-active {
   background-color: transparent !important;
   background-image: none !important;
 }
