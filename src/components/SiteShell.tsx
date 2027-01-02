@@ -18,10 +18,10 @@ export function SiteShell() {
   const [theme, setTheme] = useState<'light' | 'dark' | 'custom'>(() => {
     try {
       const savedTheme = window.localStorage.getItem('npv-theme')
-      return savedTheme === 'dark' || savedTheme === 'custom' ? savedTheme : 'light'
+      return savedTheme === 'light' || savedTheme === 'custom' ? savedTheme : 'dark'
     } catch (error) {
       console.error('Theme preference could not be read:', error)
-      return 'light'
+      return 'dark'
     }
   })
   const location = useLocation()

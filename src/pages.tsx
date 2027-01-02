@@ -15,7 +15,7 @@ import { pressGallery, projectMedia } from 'virtual:project-media'
 
 function PageMeta({ title, description }: { title: string; description: string }) {
   useEffect(() => {
-    document.title = `${title} — Narayan Prasad`
+    document.title = 'NPV Portfolio'
     const meta = document.querySelector('meta[name="description"]')
     if (meta) meta.setAttribute('content', description)
     const ogTitle = document.querySelector('meta[property="og:title"]')
