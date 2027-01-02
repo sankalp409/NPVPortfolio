@@ -24,9 +24,9 @@ type Deck = DeckDefinition & {
 }
 
 const deckDefinitions: DeckDefinition[] = [
-  { id: 'embedded', category: 'Embedded/IoT', number: '01', label: 'EMBEDDED & IOT', speed: '33⅓', baseDuration: 8, recordLabel: 'EMBEDDED & IOT' },
-  { id: 'audio', category: 'Audio', number: '02', label: 'AUDIO', speed: '33⅓', baseDuration: 8, recordLabel: 'AUDIO' },
-  { id: 'robotics', category: 'Miscellaneous', number: '03', label: 'ROBOTICS & VLSI', speed: '45', baseDuration: 5.9, recordLabel: 'ROBOTICS & VLSI' },
+  { id: 'embedded', category: 'Embedded/IoT', number: '01', label: 'EMBEDDED & IOT', speed: '33 ⅓ RPM', baseDuration: 8, recordLabel: 'EMBEDDED & IOT' },
+  { id: 'audio', category: 'Audio', number: '02', label: 'AUDIO', speed: '45 RPM', baseDuration: 8, recordLabel: 'AUDIO' },
+  { id: 'robotics', category: 'Miscellaneous', number: '03', label: 'ROBOTICS & VLSI', speed: '78 RPM', baseDuration: 5.9, recordLabel: 'ROBOTICS & VLSI' },
 ]
 
 function getInterest(category: InterestCategory) {
@@ -119,11 +119,21 @@ function TurntableArt({ deck, pitch }: { deck: Deck; pitch: number }) {
         <text x="142" y="118" textAnchor="middle" className="exploration-record-number">{deck.number}</text>
         <text
           x="142"
-          y={deck.id === 'audio' ? '156' : '151'}
+          y={deck.id === 'audio' ? '151' : '149'}
           textAnchor="middle"
           className={`exploration-record-label${deck.id === 'audio' ? ' exploration-record-label-light' : ''}`}
         >
-          {deck.recordLabel}
+          {deck.id === 'embedded' ? (
+            <>
+              EMBEDDED
+              <tspan x="142" dy="9">&amp; IOT</tspan>
+            </>
+          ) : deck.id === 'robotics' ? (
+            <>
+              ROBOTICS
+              <tspan x="142" dy="9">&amp; VLSI</tspan>
+            </>
+          ) : deck.recordLabel}
         </text>
       </g>
       <circle cx="142" cy="135" r="4.5" fill={deck.id === 'audio' ? '#fff' : '#111'} stroke={deck.id === 'audio' ? '#111' : '#c0c0c0'} />

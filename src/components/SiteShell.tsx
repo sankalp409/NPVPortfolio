@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { Link, NavLink, Outlet, useLocation, useNavigationType } from 'react-router-dom'
-import type { ExplorationDeckId } from '../data/types'
+import type { ExplorationDeckId, InterestCategory } from '../data/types'
 
 const links = [
   { to: '/', label: 'Home', end: true },
@@ -13,6 +13,8 @@ const links = [
 export function SiteShell() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [activeDecks, setActiveDecks] = useState<ExplorationDeckId[]>([])
+  const [projectCategory, setProjectCategory] = useState<'All' | InterestCategory>('All')
+  const [projectSearch, setProjectSearch] = useState('')
   const [theme, setTheme] = useState<'light' | 'dark' | 'custom'>(() => {
     try {
       const savedTheme = window.localStorage.getItem('npv-theme')
@@ -95,7 +97,7 @@ export function SiteShell() {
           </nav>
         </header>
         <main id="main" key={location.pathname}>
-          <Outlet context={{ activeDecks, setActiveDecks }} />
+          <Outlet context={{ activeDecks, setActiveDecks, projectCategory, setProjectCategory, projectSearch, setProjectSearch }} />
         </main>
       </div>
     </>

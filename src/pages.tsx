@@ -33,6 +33,10 @@ function SectionHeading({ index, eyebrow, title, inverse = false }: { index?: st
   )
 }
 
+function getInterestLabel(category: InterestCategory) {
+  return category === 'Miscellaneous' ? 'Robotics/VLSI' : category
+}
+
 function ResumeControl({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`resume-actions${compact ? ' resume-actions-compact' : ''}`}>
@@ -195,13 +199,13 @@ function ProjectCaseStudy({ project }: { project: Project }) {
     <>
       <PageMeta title={project.title} description={project.shortDescription} />
       <section className={`case-hero${project.caseStudy?.length ? ' case-hero-fulltext' : ''}`}>
-        <div className="case-breadcrumb"><Link to="/"><ArrowLeft size={14} /> HOME</Link><span>PROJECT / {project.number}</span></div>
-        <div className="case-title-row"><div><div className="eyebrow">{project.category} / {project.interestCategory}</div><h1>{project.caseStudyHeading ?? project.title}</h1><p>{project.overview}</p></div><div className="case-status">{project.status && <span className="status-label"><i />{project.status}</span>}<span>{project.year ?? 'ENGINEERING NOTE'}</span></div></div>
+        <div className="case-breadcrumb"><Link to="/projects"><ArrowLeft size={14} /> PROJECTS</Link><span>PROJECT / {project.number}</span></div>
+        <div className="case-title-row"><div><div className="eyebrow">{project.category} / {getInterestLabel(project.interestCategory)}</div><h1>{project.caseStudyHeading ?? project.title}</h1><p>{project.overview}</p></div><div className="case-status">{project.status && <span className="status-label"><i />{project.status}</span>}<span>{project.year ?? 'ENGINEERING NOTE'}</span></div></div>
         {project.coverImage && <ProjectVisual number={project.number} title={project.title} image={project.coverImage} />}
         <FieldnoteCard project={project} />
       </section>
       <div className="case-content">
-        <aside className="case-sidebar"><span className="eyebrow">CASE FILE / {project.number}</span><div className="case-sidebar-block"><span>INTEREST</span><b>{project.interestCategory}</b></div>{project.year && <div className="case-sidebar-block"><span>YEAR</span><b>{project.year}</b></div>}<div className="case-sidebar-block"><span>TECHNOLOGIES</span><ChipList items={project.technologies} /></div><Link className="text-link" to="/"><ArrowLeft size={14} /> Back to home</Link></aside>
+        <aside className="case-sidebar"><span className="eyebrow">CASE FILE / {project.number}</span><div className="case-sidebar-block"><span>INTEREST</span><b>{getInterestLabel(project.interestCategory)}</b></div>{project.year && <div className="case-sidebar-block"><span>YEAR</span><b>{project.year}</b></div>}<div className="case-sidebar-block"><span>TECHNOLOGIES</span><ChipList items={project.technologies} /></div><Link className="text-link" to="/"><ArrowLeft size={14} /> Back to home</Link></aside>
         <article className={`case-main${project.caseStudy?.length ? ' case-main-fulltext' : ''}`}>
           {project.caseStudy?.length ? project.caseStudy.map((section) => (
             <ProjectSection title={section.title} key={section.title}>
@@ -243,8 +247,12 @@ function ProjectCaseStudy({ project }: { project: Project }) {
 }
 
 export function ProjectsPage() {
-  const [category, setCategory] = useState<'All' | InterestCategory>('All')
-  const [search, setSearch] = useState('')
+  const { projectCategory: category, setProjectCategory: setCategory, projectSearch: search, setProjectSearch: setSearch } = useOutletContext<{
+    projectCategory: 'All' | InterestCategory
+    setProjectCategory: Dispatch<SetStateAction<'All' | InterestCategory>>
+    projectSearch: string
+    setProjectSearch: Dispatch<SetStateAction<string>>
+  }>()
   const categories: { label: string; value: InterestCategory }[] = [
     { label: 'EMBEDDED & IOT', value: 'Embedded/IoT' },
     { label: 'AUDIO', value: 'Audio' },
@@ -343,7 +351,7 @@ export function ProjectDetailPage() {
 
 export function AboutPage() {
   return (
-    <>
+    <div className="about-page">
       <PageMeta title="About" description="About Narayan Prasad, an Electronics and Communication Engineering student exploring embedded systems, VLSI, IoT, and practical engineering." />
       <section className="page-hero page-hero-paper about-hero"><div className="page-hero-inner"><div >ABOUT / ME</div><h1>Curious by<br /><em>construction.</em></h1><p>Electronics and Communication Engineering student, learning through circuits, code, prototypes, and research.</p></div></section>
       <section className="about-body section-paper">
@@ -351,10 +359,10 @@ export function AboutPage() {
         <div className="about-text"><p>{profile.about}</p><p>As a student, I’m building a foundation through hands-on experimentation and documented learning. I’m interested in the full path from sensing and circuit design through firmware, communication, and analysis.</p></div>
       </section>
       <section className="education-section"><div className="section-inner education-layout"><div><SectionHeading eyebrow="EDUCATION" title={<>Learning the<br /><em>language of systems.</em></>} /></div><article className="education-card"><span className="eyebrow">2024 — 2028 / UNDERGRADUATE</span><h3>{profile.education.institution}</h3><p>{profile.education.degree}</p><p>{profile.education.discipline}<br />{profile.education.specialization}</p><span className="education-place"><MapPin size={14} /> {profile.education.location}</span></article></div></section>
-      <section className="section section-paper"><div className="section-inner"><SectionHeading  eyebrow="TOOLS & METHODS" title={<>Skills in the<br /><em>workbench.</em></>} /><div className="skills-table">{skills.map((group) => <div className="skill-row" key={group.group}><h3>{group.group}</h3><ChipList items={group.items} /></div>)}</div></div></section>
-      <section className="section section-ink"><div className="section-inner"><SectionHeading title={<>A record of<br /><em>recognition.</em></>} inverse /><AchievementList /></div></section>
+      <section className="section section-paper about-skills-section"><div className="section-inner"><SectionHeading  eyebrow="TOOLS & METHODS" title={<>Skills in the<br /><em>workbench.</em></>} /><div className="skills-table">{skills.map((group) => <div className="skill-row" key={group.group}><h3>{group.group}</h3><ChipList items={group.items} /></div>)}</div></div></section>
+      <section className="section section-ink about-milestones-section"><div className="section-inner"><SectionHeading title={<>A record of<br /><em>recognition.</em></>} inverse /><AchievementList /></div></section>
       <ContactCallout />
-    </>
+    </div>
   )
 }
 
