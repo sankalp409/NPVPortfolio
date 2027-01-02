@@ -1,6 +1,6 @@
 export const profile = {
   name: 'Narayan Prasad',
-  portraitPath: undefined as string | undefined,
+  portraitPath: `${import.meta.env.BASE_URL}images/profilephoto.jpeg`,
   location: 'Greater Noida, India',
   introduction:
     'Electronics and Communication Engineering student specializing in VLSI Design, with hands-on embedded hardware and microcontroller experience since 2017.',

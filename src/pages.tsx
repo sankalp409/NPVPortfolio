@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowUpRight, Check, Copy, Download, ExternalLink, Eye, EyeO
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { FieldnoteCard } from './components/FieldnoteCard'
 import { ExplorationSection } from './components/ExplorationSection'
+import { HeroProfileCard } from './components/HeroProfileCard'
 import { ProjectVisual } from './components/ProjectVisual'
 import { achievements } from './data/achievements'
 import { featuredGallery } from './data/gallery'
@@ -98,32 +99,7 @@ export function HomePage() {
             </div>
           </div>
           <div className="hero-art-wrap">
-            <div className="hero-art">
-              <span className="hero-art-label"> HARDWARE × CODE</span>
-              <div className="hero-oscilloscope">
-                <svg viewBox="0 0 600 460" role="img" aria-label="Abstract oscilloscope waveform and circuit linework">
-                  <defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="currentColor" strokeOpacity=".12" strokeWidth="1" /></pattern></defs>
-                  <rect width="600" height="460" fill="url(#grid)" />
-                  <path className="scope-line scope-muted" d="M0 237h90l20-12 18 24 22-12h43l13-60 22 120 22-60h53l13-10 18 20 17-10h64l18-74 25 148 24-74h120" />
-                  <path className="scope-line" d="M0 238h82l15-9 13 18 18-9h35l16-40 20 80 20-40h58l15-8 15 16 15-8h58l16-58 20 116 21-58h87" />
-                  <circle cx="192" cy="198" r="4" /><circle cx="390" cy="208" r="4" />
-                  <path className="art-trace" d="M12 388h120v-42h78v42h138v-70h68v70h172" />
-                </svg>
-              </div>
-              <div className="hero-portrait-frame">
-                {profile.portraitPath ? (
-                  <img className="hero-portrait" src={profile.portraitPath} alt={`Portrait of ${profile.name}`} />
-                ) : (
-                  <div className="hero-portrait-placeholder" role="img" aria-label={`Placeholder for ${profile.name}'s portrait`}>
-                    <strong>NPV</strong>
-                    <span>ADD PROFILE PHOTO</span>
-                  </div>
-                )}
-              </div>
-              
-              
-              <div className="hero-orbit"><span>ECE</span><span>VLSI</span><span>IoT</span></div>
-            </div>
+            <HeroProfileCard src={profile.portraitPath} alt={`Portrait of ${profile.name}`} />
             
           </div>
         </div>
