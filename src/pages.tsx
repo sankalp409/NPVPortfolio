@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState, type Dispatch, type FormEvent, type ReactNode, type SetStateAction } from 'react'
 import { useForm } from '@formspree/react'
-import { ArrowLeft, ArrowUpRight, Check, Copy, Download, ExternalLink, MapPin, Search } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Check, Copy, Download, ExternalLink, Eye, EyeOff, MapPin, Search } from 'lucide-react'
 import { Link, useOutletContext, useParams } from 'react-router-dom'
 import { FieldnoteCard } from './components/FieldnoteCard'
 import { ExplorationSection } from './components/ExplorationSection'
 import { ProjectVisual } from './components/ProjectVisual'
 import { achievements } from './data/achievements'
+import { featuredGallery } from './data/gallery'
 import { profile } from './data/profile'
 import { projects } from './data/projects'
 import { skills } from './data/skills'
-import type { ExplorationDeckId, InterestCategory, Project } from './data/types'
+import type { ExplorationDeckId, InterestCategory, Project, ProjectGalleryItem } from './data/types'
+import { pressGallery, projectMedia } from 'virtual:project-media'
 
 function PageMeta({ title, description }: { title: string; description: string }) {
   useEffect(() => {
@@ -190,11 +192,20 @@ function ChipList({ items }: { items?: string[] }) {
 
 function ProjectCaseStudy({ project }: { project: Project }) {
   const related = (project.relatedProjects ?? []).map((slug) => projects.find((item) => item.slug === slug)).filter((item): item is Project => Boolean(item))
-  const gallery = [
-    ...(project.images ?? []),
-    ...(project.schematic ? [{ ...project.schematic, caption: 'Schematic' }] : []),
-    ...(project.technicalDiagram ? [{ ...project.technicalDiagram, caption: 'Technical diagram' }] : []),
+  const [galleryOpen, setGalleryOpen] = useState(false)
+  const galleryItems: ProjectGalleryItem[] = [
+    ...(projectMedia[project.slug] ?? []),
+    ...(project.gallery ?? []),
+    ...(project.images ?? []).filter((image) => image.available).map((image) => ({
+      type: 'image' as const,
+      src: image.src,
+      alt: image.alt,
+      caption: image.caption,
+    })),
+    ...(project.schematic?.available ? [{ type: 'image' as const, ...project.schematic, caption: 'Schematic' }] : []),
+    ...(project.technicalDiagram?.available ? [{ type: 'image' as const, ...project.technicalDiagram, caption: 'Technical diagram' }] : []),
   ]
+  const galleryId = `project-gallery-${project.slug}`
   return (
     <>
       <PageMeta title={project.title} description={project.shortDescription} />
@@ -205,7 +216,7 @@ function ProjectCaseStudy({ project }: { project: Project }) {
         <FieldnoteCard project={project} />
       </section>
       <div className="case-content">
-        <aside className="case-sidebar"><span className="eyebrow">CASE FILE / {project.number}</span><div className="case-sidebar-block"><span>INTEREST</span><b>{getInterestLabel(project.interestCategory)}</b></div>{project.year && <div className="case-sidebar-block"><span>YEAR</span><b>{project.year}</b></div>}<div className="case-sidebar-block"><span>TECHNOLOGIES</span><ChipList items={project.technologies} /></div><Link className="text-link" to="/"><ArrowLeft size={14} /> Back to home</Link></aside>
+        <aside className="case-sidebar"><span className="eyebrow">CASE FILE / {project.number}</span><div className="case-sidebar-block"><span>INTEREST</span><b>{getInterestLabel(project.interestCategory)}</b></div>{project.year && <div className="case-sidebar-block"><span>YEAR</span><b>{project.year}</b></div>}<div className="case-sidebar-block"><span>TECHNOLOGIES</span><ChipList items={project.technologies} /></div><Link className="text-link" to="/projects"><ArrowLeft size={14} /> Back to Projects</Link></aside>
         <article className={`case-main${project.caseStudy?.length ? ' case-main-fulltext' : ''}`}>
           {project.caseStudy?.length ? project.caseStudy.map((section) => (
             <ProjectSection title={section.title} key={section.title}>
@@ -235,9 +246,41 @@ function ProjectCaseStudy({ project }: { project: Project }) {
             {project.results && <ProjectSection title="Results / evaluation"><p>{project.results}</p></ProjectSection>}
             {project.limitations?.length ? <ProjectSection title="Limitations"><ul className="case-list">{project.limitations.map((limitation) => <li key={limitation}>{limitation}</li>)}</ul></ProjectSection> : null}
             {project.futureWork?.length ? <ProjectSection title="Future work"><ol className="case-list ordered">{project.futureWork.map((item) => <li key={item}>{item}</li>)}</ol></ProjectSection> : null}
-            {gallery.length || project.videoUrl ? <ProjectSection title="Project imagery">{gallery.length > 0 && <div className="gallery-grid">{gallery.map((image) => <div className="gallery-placeholder" key={image.src}><ProjectVisual number={project.number} title={project.title} compact image={image} /><p>{image.caption ?? image.alt}</p><code>{image.src}</code></div>)}</div>}{project.videoUrl && <a className="text-link" href={project.videoUrl} target="_blank" rel="noreferrer">View project video <ExternalLink size={14} /></a>}{gallery.some((image) => !image.available) && <p className="mono-note">Illustrative placeholder panels only. Set the image availability flag after adding the named local asset.</p>}</ProjectSection> : null}
             {project.resources?.length ? <ProjectSection title="Resources & attribution"><div className="resource-list">{project.resources.map((resource) => <a key={resource.href} href={resource.href} target="_blank" rel="noreferrer"><span>{resource.label}<small>{resource.note}</small></span><ExternalLink size={16} /></a>)}</div></ProjectSection> : null}
           </>}
+          <section className="case-section case-gallery-section" aria-labelledby={`${galleryId}-title`}>
+            <div className="case-gallery-heading">
+              <h2 id={`${galleryId}-title`}>Gallery</h2>
+              <button
+                className="gallery-toggle"
+                type="button"
+                aria-label={galleryOpen ? 'Close project gallery' : 'Open project gallery'}
+                aria-expanded={galleryOpen}
+                aria-controls={galleryId}
+                onClick={() => setGalleryOpen((open) => !open)}
+              >
+                  {galleryOpen ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />}
+              </button>
+            </div>
+            <div className="case-gallery-content" id={galleryId} hidden={!galleryOpen}>
+              {galleryItems.length > 0 && (
+                <div className="gallery-grid">
+                  {galleryItems.map((item, index) => (
+                    <figure className="gallery-item" key={`${item.type}-${item.src}-${index}`}>
+                      {item.type === 'image'
+                        ? <img src={item.src} alt={item.alt ?? item.caption ?? project.title} loading="lazy" />
+                        : <video src={item.src} controls playsInline preload="metadata" aria-label={item.alt ?? item.caption ?? `${project.title} video`} />}
+                      {item.caption && <figcaption>{item.caption}</figcaption>}
+                    </figure>
+                  ))}
+                </div>
+              )}
+              {galleryItems.length === 0 && !project.videoUrl && (
+                <p className="gallery-empty">No gallery media yet. Add photos or videos to this project in the gallery data.</p>
+              )}
+              {project.videoUrl && <a className="gallery-video-link" href={project.videoUrl} target="_blank" rel="noreferrer">View project video <ExternalLink size={14} /></a>}
+            </div>
+          </section>
           {related.length > 0 && <ProjectSection title="Related projects"><div className="related-grid">{related.map((item) => <Link key={item.slug} to={`/projects/${item.slug}`}><span>PROJECT / {item.number}</span><b>{item.title}</b><ArrowUpRight size={16} /></Link>)}</div></ProjectSection>}
         </article>
       </div>
@@ -350,6 +393,10 @@ export function ProjectDetailPage() {
 }
 
 export function AboutPage() {
+  const [galleryOpen, setGalleryOpen] = useState(false)
+  const galleryId = 'about-gallery-media'
+  const galleryItems = pressGallery.map((item) => featuredGallery.find((featuredItem) => featuredItem.src === item.src) ?? item)
+
   return (
     <div className="about-page">
       <PageMeta title="About" description="About Narayan Prasad, an Electronics and Communication Engineering student exploring embedded systems, VLSI, IoT, and practical engineering." />
@@ -361,6 +408,39 @@ export function AboutPage() {
       <section className="education-section"><div className="section-inner education-layout"><div><SectionHeading eyebrow="EDUCATION" title={<>Learning the<br /><em>language of systems.</em></>} /></div><article className="education-card"><span className="eyebrow">2024 — 2028 / UNDERGRADUATE</span><h3>{profile.education.institution}</h3><p>{profile.education.degree}</p><p>{profile.education.discipline}<br />{profile.education.specialization}</p><span className="education-place"><MapPin size={14} /> {profile.education.location}</span></article></div></section>
       <section className="section section-paper about-skills-section"><div className="section-inner"><SectionHeading  eyebrow="TOOLS & METHODS" title={<>Skills in the<br /><em>workbench.</em></>} /><div className="skills-table">{skills.map((group) => <div className="skill-row" key={group.group}><h3>{group.group}</h3><ChipList items={group.items} /></div>)}</div></div></section>
       <section className="section section-ink about-milestones-section"><div className="section-inner"><SectionHeading title={<>A record of<br /><em>recognition.</em></>} inverse /><AchievementList /></div></section>
+      <section className="section section-paper about-gallery-section" aria-label="Project media gallery">
+        <div className="section-inner">
+          <div className="about-gallery-header">
+            <SectionHeading title={<>Gallery</>} />
+            <button
+              className="gallery-toggle about-gallery-toggle"
+              type="button"
+              aria-label={galleryOpen ? 'Hide all gallery media' : 'Show all gallery media'}
+              aria-expanded={galleryOpen}
+              aria-controls={galleryId}
+              title={galleryOpen ? 'Hide gallery' : 'Show gallery'}
+              onClick={() => setGalleryOpen((open) => !open)}
+            >
+              {galleryOpen ? <Eye size={16} aria-hidden="true" /> : <EyeOff size={16} aria-hidden="true" />}
+            </button>
+          </div>
+          <div className="about-gallery-content" id={galleryId} hidden={!galleryOpen}>
+            {galleryItems.length > 0 && (
+              <div className="gallery-grid">
+                {galleryItems.map((item, index) => (
+                  <figure className="gallery-item" key={`${item.type}-${item.src}-${index}`}>
+                    {item.type === 'image'
+                      ? <img src={item.src} alt={item.alt ?? item.caption ?? item.projectTitle} loading="lazy" />
+                      : <video src={item.src} controls playsInline preload="metadata" aria-label={item.alt ?? item.caption ?? `${item.projectTitle} video`} />}
+                    <figcaption><strong>{item.projectTitle}</strong>{item.caption && ` / ${item.caption}`}</figcaption>
+                  </figure>
+                ))}
+              </div>
+            )}
+            {galleryItems.length === 0 && <p className="gallery-empty">Press photos will appear here when available.</p>}
+          </div>
+        </div>
+      </section>
       <ContactCallout />
     </div>
   )

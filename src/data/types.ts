@@ -9,6 +9,13 @@ export interface Fieldnote {
   graphic: FieldnoteGraphic
 }
 
+export interface ProjectGalleryItem {
+  type: 'image' | 'video'
+  src: string
+  alt?: string
+  caption?: string
+}
+
 export interface Project {
   id: string
   slug: string
@@ -38,6 +45,7 @@ export interface Project {
   schematic?: { src: string; alt: string; available?: boolean }
   technicalDiagram?: { src: string; alt: string; available?: boolean }
   videoUrl?: string
+  gallery?: ProjectGalleryItem[]
   resources?: { label: string; href: string; note?: string }[]
   relatedProjects?: string[]
   specifications?: { label: string; value: string }[]

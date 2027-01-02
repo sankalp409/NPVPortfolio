@@ -12,7 +12,7 @@ Portfolio copy and lists are kept in `src/data/`:
 - `skills.ts` — grouped skills without proficiency claims.
 - `achievements.ts` — competition and technical milestones.
 
-Project artwork is deliberately generated as an abstract local visual, not presented as a photograph of a real build. Place future originals under `public/images/projects/<project-slug>/`, then add the path and set `available: true` in the relevant `coverImage` or `images` entry in `projects.ts`. Missing images fall back to the artwork.
+Project galleries are discovered automatically from `public/images/projects/`. Add photos or videos directly to the matching project folder shown there, or use a folder named for the project's slug or title; nested folders are scanned too. The About page press gallery automatically shows images added to `public/images/gallery/press/`. Supported images include JPG, PNG, GIF, WebP, AVIF, BMP, and SVG; supported videos include MP4, WebM, OGG, MOV, and M4V. New files are picked up by the development server and included in production builds without editing `projects.ts`.
 
 The current site uses locally bundled Road Rage for display headings and JetBrains Mono for body copy and technical labels. Their SIL Open Font Licenses are in `public/fonts/`. Dogjaw and Monospaceland source files are present at the project root, but are not loaded or copied into the deployable assets until web-embedding and distribution rights are confirmed.
 
